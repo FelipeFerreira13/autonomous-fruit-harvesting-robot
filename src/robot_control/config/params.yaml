@@ -1,0 +1,23 @@
+controller_node:
+  ros__parameters:
+
+    three_wheel_drive:
+      enabled: true
+      name: "three_wheel_drive"
+      ticks_per_rotation: 1464
+      wheel_radius: 0.05 
+      robot_radius: 0.28 
+      left:  0
+      right: 1
+      back:  3
+      invert_left: false
+      invert_right: false
+      invert_back: false
+
+    diff_drive:
+      enabled: false
+      name: "diff_drive"
+
+    mecanum_drive:
+      enabled: false
+      name: "mecanum_drive"

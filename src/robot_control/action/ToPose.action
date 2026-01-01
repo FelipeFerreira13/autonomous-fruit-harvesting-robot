@@ -1,0 +1,18 @@
+# Request
+
+float64 x
+float64 y
+float64 theta
+
+---
+
+# Result
+
+bool success
+
+---
+
+# Feedback
+
+bool goal_reached
+float64 heading_error
