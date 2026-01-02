@@ -35,9 +35,6 @@
   <!-- UTILS -->
   <depend>utils</depend>
 
-    <!-- STUDICA -->
-  <depend>studica_control</depend>
-
   <export>
     <build_type>ament_cmake</build_type>
   </export>
