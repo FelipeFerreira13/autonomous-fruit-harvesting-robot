@@ -22,6 +22,7 @@ find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
 find_package(utils REQUIRED)
+find_package(robot_control REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME} # <- SRV files (srv, msg, action)
   "msg/DutyCycleEncoderMsg.msg"
@@ -29,7 +30,6 @@ rosidl_generate_interfaces(${PROJECT_NAME} # <- SRV files (srv, msg, action)
   "msg/InitializeParams.msg"
   "srv/ControlImu.srv"
   "srv/SetData.srv"
-  "srv/SetTitanSpeed.srv"
 )
 
 include_directories( # <- #include <"">
@@ -72,6 +72,7 @@ set(dependencies
   "tf2_ros"
   "tf2_geometry_msgs" 
   utils
+  robot_control
 )
 
 add_library(cobra_component SHARED src/components/cobra_component.cpp)

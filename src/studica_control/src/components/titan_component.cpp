@@ -17,7 +17,7 @@ std::vector<std::shared_ptr<rclcpp::Node>> Titan::initialize(rclcpp::Node *contr
 
         uint8_t can_id = control->get_parameter(can_id_param).as_int();
         uint16_t motor_freq = control->get_parameter(motor_freq_param).as_int();
-        std::string topic = "motor/" + control->get_parameter(topic_param).as_string();
+        std::string topic = control->get_parameter(topic_param).as_string();
 
         auto titan = std::make_shared<Titan>(vmx, sensor, can_id, motor_freq, topic);
         titan_nodes.push_back(titan);
@@ -31,15 +31,19 @@ Titan::Titan(std::shared_ptr<VMXPi> vmx, const std::string &name, const uint8_t 
     : Node(name), vmx_(vmx), canID_(canID), motor_freq_(motor_freq) {
     titan_ = std::make_shared<studica_driver::Titan>(canID_, motor_freq_, 1, vmx_);
 
-    motor_speed_srv_ = this->create_service<studica_control::srv::SetTitanSpeed>(
+    motor_speed_srv_ = this->create_service<studica_control::srv::SetSpeed>(
         "motor/set_motor_speed", 
         std::bind(&Titan::titanVelCallback, this, std::placeholders::_1, std::placeholders::_2));
+
+    // get_encoder_srv_ = this->create_service<studica_control::srv::GetEncoder>(
+    //     "motor/get_encoder", 
+    //     std::bind(&Titan::getEncCallback, this, std::placeholders::_1, std::placeholders::_2));
 
     service_ = this->create_service<studica_control::srv::SetData>(
         "motor/titan_cmd",
         std::bind(&Titan::cmd_callback, this, std::placeholders::_1, std::placeholders::_2));
 
-    publisher_ = this->create_publisher<std_msgs::msg::Float32MultiArray>(topic, 10);
+    publisher_ = this->create_publisher<std_msgs::msg::Float32MultiArray>("motor/get_encoder", 10);
     
     timer_ = this->create_wall_timer(
         std::chrono::milliseconds(50),
@@ -54,7 +58,7 @@ Titan::Titan(std::shared_ptr<VMXPi> vmx, const std::string &name, const uint8_t 
 
 Titan::~Titan() {}
 
-void Titan::titanVelCallback(std::shared_ptr<studica_control::srv::SetTitanSpeed::Request> request, std::shared_ptr<studica_control::srv::SetTitanSpeed::Response> response) {
+void Titan::titanVelCallback(std::shared_ptr<studica_control::srv::SetSpeed::Request> request, std::shared_ptr<studica_control::srv::SetSpeed::Response> response) {
 
     auto req = std::make_shared<studica_control::srv::SetData::Request>();
     req->initparams.speed     = request->speed;
@@ -65,6 +69,20 @@ void Titan::titanVelCallback(std::shared_ptr<studica_control::srv::SetTitanSpeed
     cmd("set_speed", req, res);
 
     response->status = res->success;
+}
+
+void Titan::getEncCallback(std::shared_ptr<studica_control::srv::GetEncoder::Request> request, std::shared_ptr<studica_control::srv::GetEncoder::Response> response) {
+
+    RCLCPP_INFO(this->get_logger(), "Get Encoder");
+
+    auto req = std::make_shared<studica_control::srv::SetData::Request>();
+    req->initparams.n_encoder = request->motor;
+
+    auto res = std::make_shared<studica_control::srv::SetData::Response>();
+
+    cmd("get_encoder_count", req, res);
+
+    response->encoder = res->enc_count;
 }
 
 void Titan::cmd_callback(std::shared_ptr<studica_control::srv::SetData::Request> request, std::shared_ptr<studica_control::srv::SetData::Response> response) {
@@ -123,6 +141,7 @@ void Titan::cmd(std::string params, std::shared_ptr<studica_control::srv::SetDat
     } else if (params == "get_encoder_count") {
         response->success = true;
         response->message = std::to_string(titan_->GetEncoderCount(request->initparams.n_encoder));
+        response->enc_count = titan_->GetEncoderCount(request->initparams.n_encoder);
     } else {
         response->success = false;
         response->message = "No such command '" + params + "'";

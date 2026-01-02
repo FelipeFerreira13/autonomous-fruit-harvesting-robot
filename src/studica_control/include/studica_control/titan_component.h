@@ -7,7 +7,8 @@
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/float32_multi_array.hpp"
 
-#include "studica_control/srv/set_titan_speed.hpp"
+#include "robot_control/srv/set_speed.hpp"
+#include "robot_control/srv/get_encoder.hpp"
 #include "studica_control/srv/set_data.hpp"
 
 #include "titan.h"
@@ -29,12 +30,17 @@ private:
     uint16_t motor_freq_;
     float dist_per_tick_;
 
-    rclcpp::Service<studica_control::srv::SetTitanSpeed>::SharedPtr motor_speed_srv_;
+    rclcpp::Service<robot_control::srv::SetSpeed>::SharedPtr motor_speed_srv_;
+    rclcpp::Service<robot_control::srv::GetEncoder>::SharedPtr get_encoder_srv_;
+
     rclcpp::Service<studica_control::srv::SetData>::SharedPtr service_;
     rclcpp::Publisher<std_msgs::msg::Float32MultiArray>::SharedPtr publisher_;
 
     rclcpp::TimerBase::SharedPtr timer_;
-    void titanVelCallback(std::shared_ptr<studica_control::srv::SetTitanSpeed::Request> request, std::shared_ptr<studica_control::srv::SetTitanSpeed::Response> response);
+
+    void titanVelCallback(std::shared_ptr<robot_control::srv::SetSpeed::Request> request, std::shared_ptr<robot_control::srv::SetSpeed::Response> response);
+    void getEncCallback(std::shared_ptr<robot_control::srv::GetEncoder::Request> request, std::shared_ptr<robot_control::srv::GetEncoder::Response> response);
+
     void cmd_callback(std::shared_ptr<studica_control::srv::SetData::Request> request, std::shared_ptr<studica_control::srv::SetData::Response> response);
     void cmd(std::string params, std::shared_ptr<studica_control::srv::SetData::Request> request, std::shared_ptr<studica_control::srv::SetData::Response> response);
     void publish_encoders();
