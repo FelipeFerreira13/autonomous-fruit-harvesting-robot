@@ -28,3 +28,11 @@ ThreeWheelsSpeeds ThreeWheeledKimematics::inverse(Twist2D twist){
 
     return wheels;
 }
+
+double ThreeWheeledKimematics::WheelSpeed( int encoder, double time ){
+    double speed  = ((2 * M_PI * R * encoder) / (ticks_per_rotation_ * time));   // [cm/s]
+
+    if ( time == 0 ) { speed  = 0; }
+
+    return speed;
+}
