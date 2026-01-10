@@ -98,8 +98,8 @@ void Odometry::publishOdometry() {
         tf_broadcaster_->sendTransform(tf);
     }
 
-    RCLCPP_INFO(this->get_logger(), "x: %f, y: %f, th: %f",x_, y_, heading_ * ( 180.0 / M_PI ));
-    RCLCPP_INFO(this->get_logger(), "vx: %f, vy: %f, vth: %f",linear_x_, linear_y_, angular_ * ( 180.0 / M_PI ));
+    // RCLCPP_INFO(this->get_logger(), "x: %f, y: %f, th: %f",x_, y_, heading_ * ( 180.0 / M_PI ));
+    // RCLCPP_INFO(this->get_logger(), "vx: %f, vy: %f, vth: %f",linear_x_, linear_y_, angular_ * ( 180.0 / M_PI ));
 
 
 }

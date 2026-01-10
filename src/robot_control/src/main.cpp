@@ -22,8 +22,6 @@ int main(int argc, char ** argv)
   executor.add_node(controller);
   executor.add_node(odometry);
 
-  RCLCPP_INFO(rclcpp::get_logger("robot_control"), "Robot control nodes started");
-
   // Spin all nodes
   executor.spin();
 
