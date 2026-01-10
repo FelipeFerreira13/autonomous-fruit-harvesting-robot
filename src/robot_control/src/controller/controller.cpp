@@ -9,6 +9,9 @@ Controller::Controller(const std::string kinematics) :
     enc_sub_ = this->create_subscription<std_msgs::msg::Float32MultiArray>("motor/get_encoder", 10, 
         std::bind(&Controller::encCallback, this, std::placeholders::_1));
 
+    stop_button_sub_  = this->create_subscription<std_msgs::msg::Bool>("/robot/button/stop", 10, 
+        std::bind(&Controller::stop_Callback, this, std::placeholders::_1));
+
     twist_pub_ = this->create_publisher<geometry_msgs::msg::Twist>("robot/twist", 10);
 
     speed_client_   = this->create_client<robot_control::srv::SetSpeed>  ("motor/set_motor_speed");
@@ -25,6 +28,10 @@ Controller::Controller(const std::string kinematics) :
 void Controller::cmdVelCallback(const geometry_msgs::msg::Twist::SharedPtr msg) {
 
     Twist2D twist{msg->linear.x, msg->linear.y, msg->angular.z};
+
+    if( !stop_state ){
+        twist.vx = 0; twist.vy = 0; twist.omega = 0;
+    }
 
     if( kinematics_ == "three_wheels" ){
         ThreeWheelsSpeeds wheel_vels = three_wheels_kim.inverse(twist);
