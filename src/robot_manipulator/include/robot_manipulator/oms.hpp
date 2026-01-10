@@ -2,9 +2,9 @@
 #define OMS
 
 #include "rclcpp/rclcpp.hpp"
+#include <rclcpp_action/rclcpp_action.hpp>
 
 #include <string.h>
-#include <iostream>
 #include <math.h>
 
 #include "utils/UtilsGeneral.h"
@@ -16,19 +16,28 @@
 
 #include "robot_control/srv/set_speed.hpp"
 
+#include "robot_manipulator/action/oms_command.hpp"
+
+
+using OmsCommand = robot_manipulator::action::OmsCommand;
+using GoalHandleOms = rclcpp_action::ServerGoalHandle<OmsCommand>;
 
 class Oms: public rclcpp::Node
 {
     public:
         Oms();
 
-        void oms_driver( double desired_height );
-        void oms_driver_server( const std::shared_ptr<utils::srv::Float32::Request> request, 
-                                      std::shared_ptr<utils::srv::Float32::Response> response );
-        void reset_server     ( const std::shared_ptr<utils::srv::Float32::Request> request, 
-                                      std::shared_ptr<utils::srv::Float32::Response> response );
+        rclcpp_action::GoalResponse handle_goal( const rclcpp_action::GoalUUID &, std::shared_ptr<const OmsCommand::Goal> goal);
+        rclcpp_action::CancelResponse handle_cancel(const std::shared_ptr<GoalHandleOms>);
+        void handle_accepted(const std::shared_ptr<GoalHandleOms> goal_handle);
 
-        void reset( float direction );
+        void execute(const std::shared_ptr<GoalHandleOms> goal_handle);
+
+        void oms_drive( const std::shared_ptr<GoalHandleOms> goal_handle,
+                              std::shared_ptr<OmsCommand::Result> result );
+
+        void oms_reset( const std::shared_ptr<GoalHandleOms> goal_handle,
+                              std::shared_ptr<OmsCommand::Result> result);
 
         void set_gripper( int ang );
         void set_base( int ang );
@@ -70,6 +79,8 @@ class Oms: public rclcpp::Node
         rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr stop_button_sub_;
 
         rclcpp::Client<robot_control::srv::SetSpeed>::SharedPtr speed_client_;
+
+        rclcpp_action::Server<OmsCommand>::SharedPtr action_server_;
 
         double height = 1000;         // OMS height [cm]
 

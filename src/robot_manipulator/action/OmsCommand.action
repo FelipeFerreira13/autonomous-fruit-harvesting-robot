@@ -1,0 +1,16 @@
+# Goal
+uint8 command
+float64 value
+
+uint8 DRIVE = 0
+uint8 RESET = 1
+
+---
+# Result
+bool success
+float64 final_height
+
+---
+# Feedback
+float64 current_height
+string state

@@ -2,10 +2,11 @@
 
 Oms::Oms() : Node("oms_node") {
 
-    oms_driver_srv_ = this->create_service<utils::srv::Float32>( "robot/oms/oms_driver", 
-        std::bind(&Oms::oms_driver_server, this, std::placeholders::_1, std::placeholders::_2));
-    reset_srv_      = this->create_service<utils::srv::Float32>( "robot/oms/reset", 
-        std::bind(&Oms::reset_server, this, std::placeholders::_1, std::placeholders::_2));
+    action_server_ = rclcpp_action::create_server<OmsCommand>( this, "robot/oms/control",
+        std::bind(&Oms::handle_goal, this, std::placeholders::_1, std::placeholders::_2),
+        std::bind(&Oms::handle_cancel, this, std::placeholders::_1),
+        std::bind(&Oms::handle_accepted, this, std::placeholders::_1)
+    );
 
     enc_sub_ = this->create_subscription<std_msgs::msg::Float32MultiArray>("motor/get_encoder", 10, 
         std::bind(&Oms::encCallback, this, std::placeholders::_1));
@@ -18,26 +19,42 @@ Oms::Oms() : Node("oms_node") {
         std::bind(&Oms::stop_Callback, this, std::placeholders::_1));
 
     speed_client_ = this->create_client<robot_control::srv::SetSpeed>("motor/set_motor_speed");
+
+    RCLCPP_INFO(this->get_logger(), "OMS action server ready");
 }
 
-void Oms::oms_driver_server( std::shared_ptr<utils::srv::Float32::Request> request, std::shared_ptr<utils::srv::Float32::Response> response ){
-  
-  /*
-  *  Creating a new thread allows the node executer to run freely without 
-  *  blocking subscribers and publishers while the service runs.
-  */
-  
-  std::thread driver{
-    std::bind(&Oms::oms_driver, this, std::placeholders::_1),
-    request->data
-  };
+rclcpp_action::GoalResponse Oms::handle_goal( const rclcpp_action::GoalUUID &, std::shared_ptr<const OmsCommand::Goal> goal){
+    if (goal->command > OmsCommand::Goal::RESET)
+        return rclcpp_action::GoalResponse::REJECT;
 
-  driver.join();
-
-  response->status = true;
+    return rclcpp_action::GoalResponse::ACCEPT_AND_EXECUTE;
 }
 
-void Oms::oms_driver( double desired_height ){
+rclcpp_action::CancelResponse Oms::handle_cancel(const std::shared_ptr<GoalHandleOms>){
+    RCLCPP_WARN(this->get_logger(), "OMS goal canceled");
+    return rclcpp_action::CancelResponse::ACCEPT;
+}
+
+void Oms::handle_accepted(const std::shared_ptr<GoalHandleOms> goal_handle){
+    std::thread{std::bind(&Oms::execute, this, goal_handle)}.detach();
+}
+
+/* ---------------- EXECUTE ---------------- */
+
+void Oms::execute(const std::shared_ptr<GoalHandleOms> goal_handle){
+    
+    auto result = std::make_shared<OmsCommand::Result>();
+
+    if( goal_handle->get_goal()->command == OmsCommand::Goal::DRIVE ){
+        oms_drive(goal_handle, result);
+    }else if( goal_handle->get_goal()->command == OmsCommand::Goal::RESET ){
+        oms_reset(goal_handle, result);
+    }
+}
+
+
+void Oms::oms_drive( const std::shared_ptr<GoalHandleOms> goal_handle,
+                           std::shared_ptr<OmsCommand::Result> result ){
 
     RCLCPP_INFO(this->get_logger(), "Oms Driver started");
 
@@ -50,6 +67,8 @@ void Oms::oms_driver( double desired_height ){
     int current_enc  = elevator_encoder;
     int previous_enc = elevator_encoder;
 
+    double desired_height = goal_handle->get_goal()->value;
+
     if ( desired_height > high_height ){ desired_height = high_height; }
     if ( desired_height < low_height  ){ desired_height = low_height;  }
         
@@ -57,8 +76,18 @@ void Oms::oms_driver( double desired_height ){
 
     auto speed = std::make_shared<robot_control::srv::SetSpeed::Request>();
 
+    auto feedback = std::make_shared<OmsCommand::Feedback>();
+
     rclcpp::Rate rate(10);
     do{
+        if (goal_handle->is_canceling()){
+                speed->motor = e_;
+                speed->speed = 0;
+                speed_client_->async_send_request( speed );
+                result->success = false;
+                goal_handle->canceled(result);
+                return;
+            }
 
         int enc;
         bool high, low, stop;
@@ -103,6 +132,8 @@ void Oms::oms_driver( double desired_height ){
             
             // hardware->StopActuators();
 
+            feedback->state = "STOP";
+
             speed->motor = e_;
             speed->speed = 0;
             speed_client_->async_send_request( speed );
@@ -112,6 +143,8 @@ void Oms::oms_driver( double desired_height ){
 
             // hardware->ReactivateActuators();
 
+            feedback->state = "DRIVING";
+
             speed->motor = e_;
             speed->speed = desired_speed / max_motor_speed_;
             speed_client_->async_send_request( speed );
@@ -119,39 +152,46 @@ void Oms::oms_driver( double desired_height ){
         
         elapsed_time = elapsed_time + delta_time;
 
+        feedback->current_height = height;
+        goal_handle->publish_feedback(feedback);
+
         if( elapsed_time > 20 ){ break; }
 
         rate.sleep();
 
     }while( desired_speed != 0 );
 
+    result->success = true;
+    result->final_height = height;
+    goal_handle->succeed(result);
 }
 
-void Oms::reset_server( std::shared_ptr<utils::srv::Float32::Request> request, std::shared_ptr<utils::srv::Float32::Response> response ){
-  
-  std::thread reset{
-    std::bind(&Oms::reset, this, std::placeholders::_1),
-    request->data
-  };
-
-  reset.join();
-
-  response->status = true;
-}
-
-void Oms::reset( float direction ){
-
+void Oms::oms_reset( const std::shared_ptr<GoalHandleOms> goal_handle,
+                           std::shared_ptr<OmsCommand::Result> result)
+{
     RCLCPP_INFO(this->get_logger(), "Oms Reset started");
 
     auto speed = std::make_shared<robot_control::srv::SetSpeed::Request>();
+    auto feedback = std::make_shared<OmsCommand::Feedback>();
+
     speed->motor = e_;
 
     double h = height;
 
     bool high, low, stop;
 
+    int direction = goal_handle->get_goal()->value;
+
     rclcpp::Rate rate(10);
     do{
+        if (goal_handle->is_canceling())
+            {
+                speed->speed = 0;
+                speed_client_->async_send_request( speed );
+                result->success = false;
+                goal_handle->canceled(result);
+                return;
+            }
         {
             std::lock_guard<std::mutex> lock(state_mutex);
             high  = limit_high_state;
@@ -172,10 +212,18 @@ void Oms::reset( float direction ){
 
         speed_client_->async_send_request( speed );
 
+        feedback->state = "RESETTING";
+        feedback->current_height = height;
+        goal_handle->publish_feedback(feedback);
+
         rate.sleep();
     }while( (direction == 1 && high) || (direction == -1 && low) );
 
     height = h;
+
+    result->success = true;
+    result->final_height = height;
+    goal_handle->succeed(result);
 
     RCLCPP_INFO(this->get_logger(), "New Height is %f", height);
 }

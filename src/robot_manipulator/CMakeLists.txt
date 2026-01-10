@@ -5,22 +5,110 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-# find dependencies
+find_package(rclcpp REQUIRED)
+find_package(rclcpp_action REQUIRED)
 find_package(ament_cmake REQUIRED)
-# uncomment the following section in order to fill in
-# further dependencies manually.
-# find_package(<dependency> REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(std_srvs REQUIRED)
+find_package(rosidl_typesupport_c REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
+find_package(utils REQUIRED)
+find_package(robot_control REQUIRED)
 
-if(BUILD_TESTING)
-  find_package(ament_lint_auto REQUIRED)
-  # the following line skips the linter which checks for copyrights
-  # comment the line when a copyright and license is added to all source files
-  set(ament_cmake_copyright_FOUND TRUE)
-  # the following line skips cpplint (only works in a git repo)
-  # comment the line when this package is in a git repo and when
-  # a copyright and license is added to all source files
-  set(ament_cmake_cpplint_FOUND TRUE)
-  ament_lint_auto_find_test_dependencies()
-endif()
+
+# --------------------------------------------------
+# Action generation
+# --------------------------------------------------
+rosidl_generate_interfaces(${PROJECT_NAME}
+  "action/OmsCommand.action"
+  DEPENDENCIES
+)
+
+rosidl_get_typesupport_target(typesupport_target "${PROJECT_NAME}" "rosidl_typesupport_cpp")
+
+
+# --------------------------------------------------
+# Oms library
+# --------------------------------------------------
+add_library(oms src/oms.cpp)
+
+target_include_directories(oms
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+
+ament_target_dependencies(oms 
+  rclcpp
+  rclcpp_action
+  geometry_msgs
+  utils
+  robot_control
+)
+
+target_link_libraries( oms "${typesupport_target}" )
+
+# --------------------------------------------------
+# Servo library
+# --------------------------------------------------
+add_library(servo src/servo.cpp)
+
+target_include_directories(servo
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+
+ament_target_dependencies(servo 
+  rclcpp
+  geometry_msgs
+  utils
+  robot_control
+)
+
+# --------------------------------------------------
+# Main executable
+# --------------------------------------------------
+add_executable(main src/main.cpp)
+
+ament_target_dependencies(main 
+  rclcpp
+)
+
+target_link_libraries(main
+  servo
+  oms
+)
+
+
+install(
+  DIRECTORY include/
+  DESTINATION include
+)
+
+install(TARGETS
+  oms
+  servo
+  EXPORT export_${PROJECT_NAME}
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION lib/${PROJECT_NAME}
+)
+
+# Install the executable separately
+install(
+  TARGETS main
+  RUNTIME DESTINATION lib/${PROJECT_NAME}
+)
+
+ament_export_include_directories(include)
+ament_export_targets(export_${PROJECT_NAME})
+ament_export_dependencies(
+  rclcpp
+  rclcpp_action
+  std_srvs
+  utils
+  robot_control
+)
 
 ament_package()
