@@ -19,7 +19,7 @@ struct Twist2D {
 
 namespace Utils
 {
-    void rotate( double & x, double & y, double phi){
+    static void rotate( double & x, double & y, double phi){
         float x_ = (cos(phi) * x) - (sin(phi) * y);
         float y_ = (sin(phi) * x) + (cos(phi) * y);
 

@@ -160,11 +160,11 @@ target_link_libraries(to_pose_server "${typesupport_target}")
 # --------------------------------------------------
 # Main executable
 # --------------------------------------------------
-add_executable(robot_control_main src/main.cpp)
+add_executable(main src/main.cpp)
 
-ament_target_dependencies(robot_control_main rclcpp)
+ament_target_dependencies(main rclcpp)
 
-target_link_libraries(robot_control_main
+target_link_libraries(main
   odometry
   controller
   to_pose_server
@@ -189,13 +189,17 @@ install(
     position_controller
     three_wheels_kinematics
     to_pose_server
-    robot_control_main
   EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
 
+# Install the executable separately
+install(
+  TARGETS main
+  RUNTIME DESTINATION lib/${PROJECT_NAME}
+)
 
 # --------------------------------------------------
 # Export
@@ -212,6 +216,7 @@ ament_export_dependencies(
   geometry_msgs
   nav_msgs
   std_srvs
+  sensor_msgs
   tf2
   tf2_ros
   tf2_geometry_msgs
