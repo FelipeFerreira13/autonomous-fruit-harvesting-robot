@@ -9,6 +9,7 @@
 
 #include "servo.h"
 #include "studica_control/srv/set_data.hpp"
+#include "utils/srv/int32.hpp"
 #include "VMXPi.h"
 
 namespace studica_control {
@@ -24,10 +25,13 @@ private:
     std::shared_ptr<studica_driver::Servo> servo_;
     std::shared_ptr<VMXPi> vmx_;
     rclcpp::Service<studica_control::srv::SetData>::SharedPtr service_;
+    rclcpp::Service<utils::srv::Int32>::SharedPtr servo_service_;
     rclcpp::Publisher<std_msgs::msg::Float32>::SharedPtr publisher_;
     rclcpp::TimerBase::SharedPtr timer_;
     VMXChannelIndex port_;
     studica_driver::ServoType type_;
+    void servo_callback(const std::shared_ptr<utils::srv::Int32::Request> request,
+                                    std::shared_ptr<utils::srv::Int32::Response> response);
     void cmd_callback(const std::shared_ptr<studica_control::srv::SetData::Request> request,
         std::shared_ptr<studica_control::srv::SetData::Response> response);
     void publish_angle();

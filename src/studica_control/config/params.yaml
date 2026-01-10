@@ -29,7 +29,7 @@ control_server:
       enabled: false
       sensors: ["duty_cycle"]
       duty_cycle:
-        port: 8
+        port: 12
         topic: "duty_cycle_encoder"
 
     omni_drive_component:
@@ -82,11 +82,23 @@ control_server:
 
     dio:
       enabled: true
-      sensors: ["dio"]
+      sensors: ["dio", "limit_high", "limit_low", "stop"]
       dio:
         pin: 15
         type: "output" # "input" or "output"
         topic: "dio_state"
+      limit_high:
+        pin: 8
+        type: "input" # "input" or "output"
+        topic: "robot/sensor/limit_switch/low"
+      limit_low:
+        pin: 9
+        type: "input" # "input" or "output"
+        topic: "robot/sensor/limit_switch/high"
+      stop:
+        pin: 10
+        type: "input" # "input" or "output"
+        topic: "robot/button/stop"
     
     encoder:
       enabled: false
@@ -148,12 +160,32 @@ control_server:
       topic: "odom"
 
     servo:
-      enabled: false
-      sensors: ["servo"]
-      servo:
-        port: 14
+      enabled: true
+      sensors: ["servo_gripper", "servo_base", "servo_arm", "servo_elbow", "servo_wrist", "servo_elevator"]
+      servo_gripper:
+        port: 12
         type: "standard" # "standard", "continuous", or "linear"
-        topic: "servo_angle"
+        topic: "/servo/gripper"
+      servo_base:
+        port: 13
+        type: "standard" 
+        topic: "/servo/base"
+      servo_arm:
+        port: 14
+        type: "standard" 
+        topic: "/servo/arm"
+      servo_elbow:
+        port: 15
+        type: "standard" 
+        topic: "/servo/elbow"
+      servo_wrist:
+        port: 16
+        type: "standard" 
+        topic: "/servo/wrist"
+      servo_elevator:
+        port: 17
+        type: "continuous" 
+        topic: "/servo/elevator"
 
     sharp:
       enabled: true
@@ -174,13 +206,13 @@ control_server:
         topic: "titan_encoders"
 
     ultrasonic:
-      enabled: true
+      enabled: false
       sensors: ["ultrasonic1", "ultrasonic2"]
       ultrasonic1:
-        ping: 8
-        echo: 9
+        ping: 0
+        echo: 1
         topic: "ultrasonic_range1"
       ultrasonic2:
-        ping: 10
-        echo: 11
+        ping: 2
+        echo: 3
         topic: "ultrasonic_range2"

@@ -31,7 +31,7 @@ Titan::Titan(std::shared_ptr<VMXPi> vmx, const std::string &name, const uint8_t 
     : Node(name), vmx_(vmx), canID_(canID), motor_freq_(motor_freq) {
     titan_ = std::make_shared<studica_driver::Titan>(canID_, motor_freq_, 1, vmx_);
 
-    motor_speed_srv_ = this->create_service<studica_control::srv::SetSpeed>(
+    motor_speed_srv_ = this->create_service<robot_control::srv::SetSpeed>(
         "motor/set_motor_speed", 
         std::bind(&Titan::titanVelCallback, this, std::placeholders::_1, std::placeholders::_2));
 
@@ -58,7 +58,7 @@ Titan::Titan(std::shared_ptr<VMXPi> vmx, const std::string &name, const uint8_t 
 
 Titan::~Titan() {}
 
-void Titan::titanVelCallback(std::shared_ptr<studica_control::srv::SetSpeed::Request> request, std::shared_ptr<studica_control::srv::SetSpeed::Response> response) {
+void Titan::titanVelCallback(std::shared_ptr<robot_control::srv::SetSpeed::Request> request, std::shared_ptr<robot_control::srv::SetSpeed::Response> response) {
 
     auto req = std::make_shared<studica_control::srv::SetData::Request>();
     req->initparams.speed     = request->speed;
@@ -71,9 +71,7 @@ void Titan::titanVelCallback(std::shared_ptr<studica_control::srv::SetSpeed::Req
     response->status = res->success;
 }
 
-void Titan::getEncCallback(std::shared_ptr<studica_control::srv::GetEncoder::Request> request, std::shared_ptr<studica_control::srv::GetEncoder::Response> response) {
-
-    RCLCPP_INFO(this->get_logger(), "Get Encoder");
+void Titan::getEncCallback(std::shared_ptr<robot_control::srv::GetEncoder::Request> request, std::shared_ptr<robot_control::srv::GetEncoder::Response> response) {
 
     auto req = std::make_shared<studica_control::srv::SetData::Request>();
     req->initparams.n_encoder = request->motor;

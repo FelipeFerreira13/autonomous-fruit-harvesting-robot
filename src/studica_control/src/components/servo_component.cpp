@@ -7,8 +7,8 @@ std::vector<std::shared_ptr<rclcpp::Node>> Servo::initialize(rclcpp::Node *contr
     control->declare_parameter<std::vector<std::string>>("servo.sensors", std::vector<std::string>{});
     std::vector<std::string> sensor_ids = control->get_parameter("servo.sensors").as_string_array();
     for (const auto &sensor : sensor_ids) {
-        std::string port_param = "servo." + sensor + ".port";
-        std::string type_param = "servo." + sensor + ".type";
+        std::string port_param  = "servo." + sensor + ".port";
+        std::string type_param  = "servo." + sensor + ".type";
         std::string topic_param = "servo." + sensor + ".topic";
 
         control->declare_parameter<int>(port_param, -1);
@@ -54,6 +54,11 @@ Servo::Servo(std::shared_ptr<VMXPi> vmx, const std::string &name, VMXChannelInde
     service_ = this->create_service<studica_control::srv::SetData>(
         name + "/set_servo_angle",
         std::bind(&Servo::cmd_callback, this, std::placeholders::_1, std::placeholders::_2));
+
+    servo_service_ = this->create_service<utils::srv::Int32>(
+        topic + "/set_servo_angle",
+        std::bind(&Servo::servo_callback, this, std::placeholders::_1, std::placeholders::_2));
+
     publisher_ = this->create_publisher<std_msgs::msg::Float32>(topic, 10);
     timer_ = this->create_wall_timer(
         std::chrono::milliseconds(50),
@@ -62,8 +67,17 @@ Servo::Servo(std::shared_ptr<VMXPi> vmx, const std::string &name, VMXChannelInde
 
 Servo::~Servo() {}
 
+void Servo::servo_callback(const std::shared_ptr<utils::srv::Int32::Request> request,
+                                 std::shared_ptr<utils::srv::Int32::Response> response) {
+    
+    servo_->SetAngle(request->data);
+    response->status = true;
+
+    RCLCPP_INFO(this->get_logger(), "Set servo angle to %d degrees.", request->data);
+}
+
 void Servo::cmd_callback(const std::shared_ptr<studica_control::srv::SetData::Request> request,
-                         std::shared_ptr<studica_control::srv::SetData::Response> response) {
+                               std::shared_ptr<studica_control::srv::SetData::Response> response) {
     try {
         int param_angle = std::stoi(request->params);
         servo_->SetAngle(param_angle);
