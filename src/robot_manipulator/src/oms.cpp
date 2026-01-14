@@ -21,6 +21,8 @@ Oms::Oms() : Node("oms_node") {
     speed_client_ = this->create_client<robot_control::srv::SetSpeed>("motor/set_motor_speed");
 
     RCLCPP_INFO(this->get_logger(), "OMS action server ready");
+
+    pid.initPid(1.0, 0.3, 0.0, max_speed, -max_speed);
 }
 
 rclcpp_action::GoalResponse Oms::handle_goal( const rclcpp_action::GoalUUID &, std::shared_ptr<const OmsCommand::Goal> goal){
@@ -134,19 +136,24 @@ void Oms::oms_drive( const std::shared_ptr<GoalHandleOms> goal_handle,
 
             feedback->state = "STOP";
 
+            pid.reset();
+
             speed->motor = e_;
             speed->speed = 0;
             speed_client_->async_send_request( speed );
 
             elapsed_time = 0;
         }else{
-
             // hardware->ReactivateActuators();
 
             feedback->state = "DRIVING";
 
+            double pid_speed = pid.computeCommand( (desired_speed - elevatorVelocity), (uint64_t )(delta_time * 1e9) );
+
+            RCLCPP_INFO(this->get_logger(), "height %f d_s %f c_s %f pid_s %f", height, desired_speed, elevatorVelocity, pid_speed);
+
             speed->motor = e_;
-            speed->speed = desired_speed / max_motor_speed_;
+            speed->speed = pid_speed / max_motor_speed_;
             speed_client_->async_send_request( speed );
         }
         
@@ -155,11 +162,15 @@ void Oms::oms_drive( const std::shared_ptr<GoalHandleOms> goal_handle,
         feedback->current_height = height;
         goal_handle->publish_feedback(feedback);
 
-        if( elapsed_time > 20 ){ break; }
+        if( elapsed_time > 10 ){ break; }
 
         rate.sleep();
 
     }while( desired_speed != 0 );
+
+    speed->motor = e_;
+    speed->speed = 0;
+    speed_client_->async_send_request( speed );
 
     result->success = true;
     result->final_height = height;

@@ -20,6 +20,9 @@
   <member_of_group>rosidl_interface_packages</member_of_group>
 
   <depend>rclcpp</depend>
+
+  <!-- PID -->
+  <depend>control_toolbox</depend>
   
   <depend>robot_control</depend>
   <depend>utils</depend>

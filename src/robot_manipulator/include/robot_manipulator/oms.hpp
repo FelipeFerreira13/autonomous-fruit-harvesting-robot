@@ -7,6 +7,8 @@
 #include <string.h>
 #include <math.h>
 
+#include <control_toolbox/pid.hpp>
+
 #include "utils/UtilsGeneral.h"
 #include "utils/srv/float32.hpp"
 
@@ -94,7 +96,7 @@ class Oms: public rclcpp::Node
 
         double tolerance  = 1.0;     // [cm]
         double pinionRadius = 1.25;  // Pinion's radius [cm]
-        double max_speed = 0.25;     // [m/s]
+        double max_speed = 25;       // [cm/s]
         double gear_ratio = 1.0/2.0;
 
         int e_ = 2;
@@ -102,7 +104,9 @@ class Oms: public rclcpp::Node
 
         double ticks_per_rotation_ = 1464;
 
-        double max_motor_speed_ = 0.7;
+        double max_motor_speed_ = 70;   // [cm/s]
+        
+        control_toolbox::Pid pid;
 
 };
 

@@ -6,7 +6,8 @@
 #include <memory>
 
 #include "rclcpp/rclcpp.hpp"
-#include "geometry_msgs/msg/twist.hpp"
+
+#include <control_toolbox/pid.hpp>
 
 #include "robot_control/kinematics/three_wheels_kinematics.hpp"
 #include "robot_control/odometry/odometry.hpp"
@@ -14,6 +15,7 @@
 #include "robot_control/srv/set_speed.hpp"
 #include "robot_control/srv/get_encoder.hpp"
 
+#include "geometry_msgs/msg/twist.hpp"
 #include "std_msgs/msg/bool.hpp"
 #include "std_msgs/msg/float32_multi_array.hpp"
 
@@ -44,11 +46,16 @@ private:
     std::string kinematics_;
 
     ThreeWheeledKimematics three_wheels_kim;
-
+    ThreeWheelsSpeeds three_wheels_vel;
+    /* Encoder */
     std::vector<int> enc = {0,0,0,0};
     std::vector<int> previous_encoder = {0,0,0,0};
+    /* PID */
+    std::vector<control_toolbox::Pid> pid_wheels;
+    std::vector<double> wheels_cmd = {0,0,0,0};
 
-    double previous_time = this->now().seconds();
+    double previous_time_cmd;
+    double previous_time_odom;
 
     bool stop_state = true;
 

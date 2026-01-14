@@ -14,6 +14,8 @@ find_package(rosidl_typesupport_c REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 find_package(utils REQUIRED)
 find_package(robot_control REQUIRED)
+find_package(control_toolbox REQUIRED)
+
 
 
 # --------------------------------------------------
@@ -44,6 +46,7 @@ ament_target_dependencies(oms
   geometry_msgs
   utils
   robot_control
+  control_toolbox
 )
 
 target_link_libraries( oms "${typesupport_target}" )
@@ -109,6 +112,7 @@ ament_export_dependencies(
   std_srvs
   utils
   robot_control
+  control_toolbox
 )
 
 ament_package()

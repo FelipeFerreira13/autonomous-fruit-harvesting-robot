@@ -128,6 +128,7 @@ ament_target_dependencies(controller
   std_msgs
   geometry_msgs
   utils
+  control_toolbox
 )
 
 # Attaches generated ROS 2 interfaces (services/actions) to a target so headers are usable.
@@ -221,6 +222,7 @@ ament_export_dependencies(
   tf2_ros
   tf2_geometry_msgs
   utils
+  control_toolbox
 )
 
 # Marks the end of the package configuration; performs finalization needed by ROS 2 packages.
