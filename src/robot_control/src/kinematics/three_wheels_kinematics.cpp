@@ -22,10 +22,6 @@ ThreeWheelsSpeeds ThreeWheeledKimematics::inverse(Twist2D twist){
     wheels.right = ( (-std::sqrt(3.0) * twist.vx - twist.vy) / 2.0 - ( L * twist.omega) );  // [m/s]
     wheels.back  = ( twist.vy - ( L * twist.omega) );  // [m/s]
 
-    wheels.left  /= max_motor_speed_;
-    wheels.right /= max_motor_speed_;
-    wheels.back  /= max_motor_speed_;
-
     return wheels;
 }
 

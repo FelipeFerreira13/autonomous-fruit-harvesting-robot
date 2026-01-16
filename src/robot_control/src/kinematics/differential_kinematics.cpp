@@ -23,9 +23,6 @@ DifferentialSpeeds DifferentialKimematics::inverse(Twist2D twist){
 
     wheels.right = ((2.0 * twist.vx) + (twist.omega * L * 2.0)) / 2.0;   // [cm/s]
     wheels.left  = ((2.0 * twist.vx) - (twist.omega * L * 2.0)) / 2.0;   // [cm/s]
-    
-    wheels.left  /= max_motor_speed_;
-    wheels.right /= max_motor_speed_;
 
     if( invert_l ){ wheels.left  = -wheels.left;  }
     if( invert_r ){ wheels.right = -wheels.right; }

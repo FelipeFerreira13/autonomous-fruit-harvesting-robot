@@ -27,12 +27,13 @@ public:
     int r_ = 1;
     int b_ = 3;
 
-    double R = 0.051; // wheel radius
-    double L = 0.2; // distance from robot center to wheel
     double max_motor_speed_ = 0.7;
-    double ticks_per_rotation_ = 1464;
+
 private:
 
+    double R = 0.051; // wheel radius
+    double L = 0.2; // distance from robot center to wheel
+    double ticks_per_rotation_ = 1464;
 };
 
 

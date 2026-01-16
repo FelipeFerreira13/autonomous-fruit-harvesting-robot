@@ -17,7 +17,7 @@ Controller::Controller(const std::string kinematics) :
     speed_client_   = this->create_client<robot_control::srv::SetSpeed>  ("motor/set_motor_speed");
 
     timer_ = this->create_wall_timer(
-        std::chrono::milliseconds(50),
+        std::chrono::milliseconds(20),
         std::bind(&Controller::publish_odometry, this));
 
     previous_time_cmd  = this->now().seconds();
@@ -27,9 +27,9 @@ Controller::Controller(const std::string kinematics) :
     wheels_cmd.resize(4);
 
     if      ( kinematics_ == "three_wheels" ){
-        for (int i=0; i<4; i++) { pid_wheels[i].initPid(1.0, 0.5, 0.0, 1.0, -1.0); }
+        for (int i=0; i<4; i++) { pid_wheels[i].initPid(1.0, 0.1, 0.0, 0.1, -0.1); }
     }else if( kinematics_ == "differential" ){
-        for (int i=0; i<4; i++) { pid_wheels[i].initPid(1.0, 0.5, 0.0, 1.0, -1.0); }
+        for (int i=0; i<4; i++) { pid_wheels[i].initPid(1.0, 0.1, 0.0, 0.1, -0.1); }
     }
 
     RCLCPP_INFO(this->get_logger(), "Controller started using %s kinematics", kinematics_.c_str());
@@ -41,7 +41,7 @@ void Controller::cmdVelCallback(const geometry_msgs::msg::Twist::SharedPtr msg) 
     double dt = current_time - previous_time_cmd;
     previous_time_cmd = current_time;
 
-    RCLCPP_INFO(this->get_logger(), "vx=%.3f vy=%.3f vth=%.2f dt=%.2f", msg->linear.x, msg->linear.y, msg->angular.z, dt);
+    RCLCPP_INFO(this->get_logger(), "dvx=%.3f dvy=%.3f dvth=%.2f dt=%.2f", msg->linear.x, msg->linear.y, msg->angular.z, dt);
 
     if (dt < 0.0001 || dt > 0.5) return;
 
@@ -61,7 +61,6 @@ void Controller::cmdVelCallback(const geometry_msgs::msg::Twist::SharedPtr msg) 
         int r_ = three_wheels_kim.r_;
         int b_ = three_wheels_kim.b_;
 
-
         double error_l = wheel_vels.left  - three_wheels_vel.left;
         double error_r = wheel_vels.right - three_wheels_vel.right;
         double error_b = wheel_vels.back  - three_wheels_vel.back;
@@ -69,8 +68,6 @@ void Controller::cmdVelCallback(const geometry_msgs::msg::Twist::SharedPtr msg) 
         wheels_cmd[l_] = pid_wheels[l_].computeCommand( error_l, (uint64_t )(dt * 1e9) );
         wheels_cmd[r_] = pid_wheels[r_].computeCommand( error_r, (uint64_t )(dt * 1e9) );
         wheels_cmd[b_] = pid_wheels[b_].computeCommand( error_b, (uint64_t )(dt * 1e9) );
-
-        RCLCPP_INFO(this->get_logger(), "d_l=%.3f c_l=%.3f pid=%.3f dt=%.3f", wheel_vels.back, three_wheels_vel.back, wheels_cmd[three_wheels_kim.b_], dt);
 
         if( stop_motors ){ 
             wheels_cmd[l_] = 0;
@@ -81,15 +78,15 @@ void Controller::cmdVelCallback(const geometry_msgs::msg::Twist::SharedPtr msg) 
         auto wheels = std::make_shared<robot_control::srv::SetSpeed::Request>();
     
         wheels->motor = l_;
-        wheels->speed = wheels_cmd[l_];
+        wheels->speed = wheels_cmd[l_] /= three_wheels_kim.max_motor_speed_;
         speed_client_->async_send_request( wheels );
 
         wheels->motor = r_;
-        wheels->speed = wheels_cmd[r_];
+        wheels->speed = wheels_cmd[r_] /= three_wheels_kim.max_motor_speed_;
         speed_client_->async_send_request( wheels );
         
         wheels->motor = b_;
-        wheels->speed = wheels_cmd[b_];
+        wheels->speed = wheels_cmd[b_] /= three_wheels_kim.max_motor_speed_;
         speed_client_->async_send_request( wheels );
 
     }else if( kinematics_ == "differential" ){
@@ -104,7 +101,6 @@ void Controller::cmdVelCallback(const geometry_msgs::msg::Twist::SharedPtr msg) 
         wheels_cmd[l_] = pid_wheels[l_].computeCommand( error_l, (uint64_t )(dt * 1e9) );
         wheels_cmd[r_] = pid_wheels[r_].computeCommand( error_r, (uint64_t )(dt * 1e9) );
 
-
         if( stop_motors ){ 
             wheels_cmd[l_] = 0;
             wheels_cmd[r_] = 0;
@@ -113,11 +109,11 @@ void Controller::cmdVelCallback(const geometry_msgs::msg::Twist::SharedPtr msg) 
         auto wheels = std::make_shared<robot_control::srv::SetSpeed::Request>();
     
         wheels->motor = l_;
-        wheels->speed = wheels_cmd[l_];
+        wheels->speed = wheels_cmd[l_] /= differential_kim.max_motor_speed_;
         speed_client_->async_send_request( wheels );
 
         wheels->motor = r_;
-        wheels->speed = wheels_cmd[r_];
+        wheels->speed = wheels_cmd[r_] /= differential_kim.max_motor_speed_;
         speed_client_->async_send_request( wheels );
     }
 }
@@ -129,33 +125,30 @@ void Controller::publish_odometry() {
     previous_time_odom = current_time;
 
     if (dt < 0.0001 || dt > 0.5) return;
+    
+    Twist2D twist;
+    geometry_msgs::msg::Twist robot_twist;
 
     if( kinematics_ == "three_wheels" ){
         three_wheels_vel.left  = three_wheels_kim.WheelSpeed(enc[three_wheels_kim.l_] - previous_encoder[three_wheels_kim.l_], dt);
         three_wheels_vel.right = three_wheels_kim.WheelSpeed(enc[three_wheels_kim.r_] - previous_encoder[three_wheels_kim.r_], dt);
         three_wheels_vel.back  = three_wheels_kim.WheelSpeed(enc[three_wheels_kim.b_] - previous_encoder[three_wheels_kim.b_], dt);
 
-        Twist2D twist = three_wheels_kim.forward( three_wheels_vel.left, three_wheels_vel.right, three_wheels_vel.back );
-
-        geometry_msgs::msg::Twist robot_twist;
-        robot_twist.linear.x = twist.vx;
-        robot_twist.linear.y = twist.vy;
-        robot_twist.angular.z = twist.omega;
-
-        twist_pub_->publish( robot_twist );
+        twist = three_wheels_kim.forward( three_wheels_vel.left, three_wheels_vel.right, three_wheels_vel.back );
     }else if( kinematics_ == "differential" ){
         differential_vel.left  = differential_kim.WheelSpeed(enc[differential_kim.l_] - previous_encoder[differential_kim.l_], dt);
         differential_vel.right = differential_kim.WheelSpeed(enc[differential_kim.r_] - previous_encoder[differential_kim.r_], dt);
 
-        Twist2D twist = differential_kim.forward( differential_vel.left, differential_vel.right);
-
-        geometry_msgs::msg::Twist robot_twist;
-        robot_twist.linear.x = twist.vx;
-        robot_twist.linear.y = twist.vy;
-        robot_twist.angular.z = twist.omega;
-
-        twist_pub_->publish( robot_twist );
+        twist = differential_kim.forward( differential_vel.left, differential_vel.right);
     }
+
+    robot_twist.linear.x = twist.vx;
+    robot_twist.linear.y = twist.vy;
+    robot_twist.angular.z = twist.omega;
+
+    twist_pub_->publish( robot_twist );
+
+    RCLCPP_INFO(this->get_logger(), "cvx=%.3f cvy=%.3f cvth=%.2f dt=%.2f", twist.vx, twist.vy, twist.omega, dt);
 
     for (int i=0; i<4; i++) { previous_encoder[i] = enc[i]; }
 
