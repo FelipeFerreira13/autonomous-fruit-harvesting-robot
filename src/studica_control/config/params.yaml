@@ -82,19 +82,15 @@ control_server:
 
     dio:
       enabled: true
-      sensors: ["dio", "limit_high", "limit_low", "stop"]
-      dio:
-        pin: 15
-        type: "output" # "input" or "output"
-        topic: "dio_state"
+      sensors: ["limit_high", "limit_low", "stop"]
       limit_high:
-        pin: 8
-        type: "input" # "input" or "output"
-        topic: "robot/sensor/limit_switch/low"
-      limit_low:
         pin: 9
         type: "input" # "input" or "output"
         topic: "robot/sensor/limit_switch/high"
+      limit_low:
+        pin: 8
+        type: "input" # "input" or "output"
+        topic: "robot/sensor/limit_switch/low"
       stop:
         pin: 10
         type: "input" # "input" or "output"

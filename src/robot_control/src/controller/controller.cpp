@@ -14,10 +14,10 @@ Controller::Controller(const std::string kinematics) :
 
     twist_pub_ = this->create_publisher<geometry_msgs::msg::Twist>("robot/twist", 10);
 
-    speed_client_   = this->create_client<robot_control::srv::SetSpeed>  ("motor/set_motor_speed");
+    speed_client_ = this->create_client<robot_control::srv::SetSpeed>  ("motor/set_motor_speed");
 
-    timer_ = this->create_wall_timer(
-        std::chrono::milliseconds(20),
+    timer_ = this->create_wall_timer( 
+        std::chrono::milliseconds(20), 
         std::bind(&Controller::publish_odometry, this));
 
     previous_time_cmd  = this->now().seconds();
@@ -27,9 +27,9 @@ Controller::Controller(const std::string kinematics) :
     wheels_cmd.resize(4);
 
     if      ( kinematics_ == "three_wheels" ){
-        for (int i=0; i<4; i++) { pid_wheels[i].initPid(1.0, 0.1, 0.0, 0.1, -0.1); }
+        for (int i=0; i<4; i++) { pid_wheels[i].initPid(0.2, 0.4, 0.0, 0.2, -0.2); }
     }else if( kinematics_ == "differential" ){
-        for (int i=0; i<4; i++) { pid_wheels[i].initPid(1.0, 0.1, 0.0, 0.1, -0.1); }
+        for (int i=0; i<4; i++) { pid_wheels[i].initPid(0.2, 0.4, 0.0, 0.2, -0.2); }
     }
 
     RCLCPP_INFO(this->get_logger(), "Controller started using %s kinematics", kinematics_.c_str());
@@ -107,6 +107,8 @@ void Controller::cmdVelCallback(const geometry_msgs::msg::Twist::SharedPtr msg) 
         }
         
         auto wheels = std::make_shared<robot_control::srv::SetSpeed::Request>();
+
+        // RCLCPP_INFO(this->get_logger(), "dl=%.3f cl=%.3f pid=%.2f dt=%.2f", wheel_vels.left, differential_vel.left, wheels_cmd[l_], dt);
     
         wheels->motor = l_;
         wheels->speed = wheels_cmd[l_] /= differential_kim.max_motor_speed_;

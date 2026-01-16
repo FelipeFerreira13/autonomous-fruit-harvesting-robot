@@ -32,8 +32,8 @@ private:
     bool invert_l = true;
     bool invert_r = false;
 
-    double R = 0.051; // wheel radius
-    double L = 0.2; // distance from robot center to wheel
+    double R = 0.0625; // wheel radius
+    double L = 0.4; // distance from robot center to wheel
     double ticks_per_rotation_ = 1464;
 };
 
