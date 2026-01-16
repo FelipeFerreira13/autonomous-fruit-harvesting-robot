@@ -1,6 +1,9 @@
 #include "robot_control/controller/position_controller.hpp"
 
 geometry_msgs::msg::Twist PositionController::PositionDriver( Pose2D current, Pose2D target ) {
+
+    // if     ( current.theta < 0   ){ current.theta += 360; }
+    // else if( current.theta > 360 ){ current.theta -= 360; }
             
     double desired_position[3] = {  target.x,  target.y,  target.theta };   // [cm], [cm], [degrees]
     double current_position[3] = { current.x, current.y, current.theta };   // [cm], [cm], [degrees]
@@ -13,11 +16,11 @@ geometry_msgs::msg::Twist PositionController::PositionDriver( Pose2D current, Po
     double move_magnitude = std::sqrt( std::pow( x_diff, 2 ) + std::pow( y_diff, 2 ) ); // [cm]
 
 
-    linear_x = ((move_magnitude / linear_slowdown_dist ) * max_linear_speed) * std::cos( move_ang );
+    linear_x = ((move_magnitude / linear_slowdown_dist ) * max_linear_speed);
     linear_x =  std::max( std::min( linear_x, max_linear_speed ), -1 * max_linear_speed );
 
-    linear_y = ((move_magnitude / linear_slowdown_dist ) * max_linear_speed) * std::sin( move_ang );
-    linear_y =  std::max(  std::min( linear_y, max_linear_speed ), -1 * max_linear_speed );
+    // linear_y = ((move_magnitude / linear_slowdown_dist ) * max_linear_speed);
+    // linear_y =  std::max(  std::min( linear_y, max_linear_speed ), -1 * max_linear_speed );
 
 
     //When the robot reaches the linear goal tries to reach the desired angle
@@ -39,13 +42,12 @@ geometry_msgs::msg::Twist PositionController::PositionDriver( Pose2D current, Po
     angular =  std::max(  std::min( angular, max_ang_speed ), -1 * max_ang_speed );
 
 
-
-    if ( abs(th_diff) > 30 ){ linear_x = 0; linear_y = 0; }
+    if ( std::abs(th_diff) > 10 ){ linear_x = 0; linear_y = 0; }
 
     if ( std::abs(move_magnitude) < linear_tolerance && std::abs(th_diff) < angular_tolerance ) 
         { linear_x = 0; linear_y = 0; angular = 0; reach_linear_tol = false; }
 
-    Utils::rotate( linear_x, linear_y, -current.theta * ( M_PI / 180.0 ) );
+    // Utils::rotate( linear_x, linear_y, -current.theta * ( M_PI / 180.0 ) );
 
     geometry_msgs::msg::Twist cmd;
 
