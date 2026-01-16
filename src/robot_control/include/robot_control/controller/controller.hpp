@@ -2,7 +2,6 @@
 #define CONTROLLER
 
 #include <vector>
-
 #include <memory>
 
 #include "rclcpp/rclcpp.hpp"
@@ -10,6 +9,8 @@
 #include <control_toolbox/pid.hpp>
 
 #include "robot_control/kinematics/three_wheels_kinematics.hpp"
+#include "robot_control/kinematics/differential_kinematics.hpp"
+
 #include "robot_control/odometry/odometry.hpp"
 
 #include "robot_control/srv/set_speed.hpp"
@@ -45,11 +46,17 @@ private:
 
     std::string kinematics_;
 
+    /* Three Wheeled Robot */
     ThreeWheeledKimematics three_wheels_kim;
     ThreeWheelsSpeeds three_wheels_vel;
+    /* Differential Robot */
+    DifferentialKimematics differential_kim;
+    DifferentialSpeeds differential_vel;
+
     /* Encoder */
     std::vector<int> enc = {0,0,0,0};
     std::vector<int> previous_encoder = {0,0,0,0};
+
     /* PID */
     std::vector<control_toolbox::Pid> pid_wheels;
     std::vector<double> wheels_cmd = {0,0,0,0};

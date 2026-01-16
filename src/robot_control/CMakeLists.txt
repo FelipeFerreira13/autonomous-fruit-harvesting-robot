@@ -84,6 +84,25 @@ ament_target_dependencies(three_wheels_kinematics
   utils
 )
 
+# --------------------------------------------------
+# Differential library
+# --------------------------------------------------
+
+add_library(differential_kinematics
+  src/kinematics/differential_kinematics.cpp
+)
+
+target_include_directories(differential_kinematics
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+
+ament_target_dependencies(differential_kinematics
+  rclcpp
+  geometry_msgs
+  utils
+)
 
 # --------------------------------------------------
 # Odometry library
@@ -120,6 +139,7 @@ add_library(controller src/controller/controller.cpp)
 # so no need for target_include_directories
 target_link_libraries(controller
   three_wheels_kinematics
+  differential_kinematics
   odometry
 )
 
@@ -189,6 +209,7 @@ install(
     controller
     position_controller
     three_wheels_kinematics
+    differential_kinematics
     to_pose_server
   EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib
