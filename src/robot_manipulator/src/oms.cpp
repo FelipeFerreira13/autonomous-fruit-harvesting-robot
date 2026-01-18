@@ -22,7 +22,7 @@ Oms::Oms() : Node("oms_node") {
 
     RCLCPP_INFO(this->get_logger(), "OMS action server ready");
 
-    pid.initPid(1.0, 0.3, 0.0, max_speed, -max_speed);
+    pid.initPid(0.6, 1.0, 0.0, 3.0, -3.0);
 }
 
 rclcpp_action::GoalResponse Oms::handle_goal( const rclcpp_action::GoalUUID &, std::shared_ptr<const OmsCommand::Goal> goal){
@@ -80,7 +80,7 @@ void Oms::oms_drive( const std::shared_ptr<GoalHandleOms> goal_handle,
 
     auto feedback = std::make_shared<OmsCommand::Feedback>();
 
-    rclcpp::Rate rate(10);
+    rclcpp::Rate rate(50);
     do{
         if (goal_handle->is_canceling()){
                 speed->motor = e_;

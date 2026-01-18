@@ -37,7 +37,7 @@ double Odometry::getImu(){
     double raw = imu_yaw - prev_imu_yaw_;
     double delta_theta = std::atan2(std::sin(raw), std::cos(raw));
 
-    delta_theta = -delta_theta;
+    delta_theta = delta_theta;  // Negative according to controller used
 
     prev_imu_yaw_ = imu_yaw;
 

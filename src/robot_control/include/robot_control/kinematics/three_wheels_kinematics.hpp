@@ -27,7 +27,7 @@ public:
     int r_ = 1;
     int b_ = 3;
 
-    double max_motor_speed_ = 0.7;
+    double max_motor_speed_ = 0.5;
 
 private:
 
