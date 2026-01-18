@@ -16,8 +16,12 @@ Controller::Controller(const std::string kinematics) :
 
     speed_client_ = this->create_client<robot_control::srv::SetSpeed>  ("motor/set_motor_speed");
 
+    pid_service_ = this->create_service<robot_control::srv::Pid>(
+        "motor/pid", 
+        std::bind(&Controller::pidCallback, this, std::placeholders::_1, std::placeholders::_2));
+
     timer_ = this->create_wall_timer( 
-        std::chrono::milliseconds(20), 
+        std::chrono::milliseconds(40), 
         std::bind(&Controller::publish_odometry, this));
 
     previous_time_cmd  = this->now().seconds();
@@ -27,7 +31,7 @@ Controller::Controller(const std::string kinematics) :
     wheels_cmd.resize(4);
 
     if      ( kinematics_ == "three_wheels" ){
-        for (int i=0; i<4; i++) { pid_wheels[i].initPid(0.2, 0.4, 0.0, 0.2, -0.2); }
+        for (int i=0; i<4; i++) { pid_wheels[i].initPid(0.3, 3.0, 0.0, 0.2, -0.2); }
     }else if( kinematics_ == "differential" ){
         for (int i=0; i<4; i++) { pid_wheels[i].initPid(0.2, 0.4, 0.0, 0.2, -0.2); }
     }
@@ -41,7 +45,11 @@ void Controller::cmdVelCallback(const geometry_msgs::msg::Twist::SharedPtr msg) 
     double dt = current_time - previous_time_cmd;
     previous_time_cmd = current_time;
 
-    RCLCPP_INFO(this->get_logger(), "dvx=%.3f dvy=%.3f dvth=%.2f dt=%.2f", msg->linear.x, msg->linear.y, msg->angular.z, dt);
+    RCLCPP_INFO(this->get_logger(), "dvx=%.3f dvy=%.3f dvth=%.2f cvx=%.3f cvy=%.3f cvth=%.2f dt=%.2f", 
+        msg->linear.x, msg->linear.y, msg->angular.z, 
+        robot_twist.linear.x, robot_twist.linear.y, robot_twist.angular.z,
+        dt
+    );
 
     if (dt < 0.0001 || dt > 0.5) return;
 
@@ -129,7 +137,6 @@ void Controller::publish_odometry() {
     if (dt < 0.0001 || dt > 0.5) return;
     
     Twist2D twist;
-    geometry_msgs::msg::Twist robot_twist;
 
     if( kinematics_ == "three_wheels" ){
         three_wheels_vel.left  = three_wheels_kim.WheelSpeed(enc[three_wheels_kim.l_] - previous_encoder[three_wheels_kim.l_], dt);
@@ -150,7 +157,7 @@ void Controller::publish_odometry() {
 
     twist_pub_->publish( robot_twist );
 
-    RCLCPP_INFO(this->get_logger(), "cvx=%.3f cvy=%.3f cvth=%.2f dt=%.2f", twist.vx, twist.vy, twist.omega, dt);
+    // RCLCPP_INFO(this->get_logger(), "cvx=%.3f cvy=%.3f cvth=%.2f dt=%.2f", twist.vx, twist.vy, twist.omega, dt);
 
     for (int i=0; i<4; i++) { previous_encoder[i] = enc[i]; }
 
@@ -158,4 +165,18 @@ void Controller::publish_odometry() {
 
 void Controller::encCallback(const std_msgs::msg::Float32MultiArray::SharedPtr msg) {
     for (int i=0; i<4; i++) { enc[i] = msg->data[i]; }
+}
+
+void Controller::pidCallback( std::shared_ptr<robot_control::srv::Pid::Request> request, std::shared_ptr<robot_control::srv::Pid::Response> response ){
+
+    for (int i=0; i<4; i++) { 
+        pid_wheels[i].initPid(
+            request->p, 
+            request->i, 
+            request->d, 
+            request->i_max, 
+            request->i_min
+        ); 
+    }
+
 }

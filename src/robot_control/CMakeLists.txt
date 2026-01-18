@@ -33,6 +33,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "action/ToPose.action"
   "srv/SetSpeed.srv"
   "srv/GetEncoder.srv"
+  "srv/Pid.srv"
   DEPENDENCIES
 )
 
