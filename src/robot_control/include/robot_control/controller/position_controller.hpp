@@ -23,8 +23,9 @@ class PositionController {
         double linear_slowdown_dist = 0.1; // m
         double max_linear_speed = 0.3;     // m/s
         
-        double angular_slowdown_dist = 10; // degrees
+        double angular_slowdown_dist = 45; // degrees
         double max_ang_speed = 1.5;        // rad/s
+        double min_ang_speed = 0.3;        // rad/s
 
         bool reach_linear_tol  = false;
 

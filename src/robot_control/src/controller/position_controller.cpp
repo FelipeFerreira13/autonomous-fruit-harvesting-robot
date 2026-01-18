@@ -15,14 +15,6 @@ geometry_msgs::msg::Twist PositionController::PositionDriver( Pose2D current, Po
     double move_ang       = std::atan2( y_diff, x_diff ); // [rad]
     double move_magnitude = std::sqrt( std::pow( x_diff, 2 ) + std::pow( y_diff, 2 ) ); // [cm]
 
-
-    linear_x = ((move_magnitude / linear_slowdown_dist ) * max_linear_speed);
-    linear_x =  std::max( std::min( linear_x, max_linear_speed ), -1 * max_linear_speed );
-
-    // linear_y = ((move_magnitude / linear_slowdown_dist ) * max_linear_speed);
-    // linear_y =  std::max(  std::min( linear_y, max_linear_speed ), -1 * max_linear_speed );
-
-
     //When the robot reaches the linear goal tries to reach the desired angle
     if ( std::abs(move_magnitude) < linear_tolerance || reach_linear_tol ){
         reach_linear_tol = true;
@@ -34,13 +26,20 @@ geometry_msgs::msg::Twist PositionController::PositionDriver( Pose2D current, Po
         th_diff = move_ang - current_position[2];
     }
 
-
     if      ( th_diff < -180 ) { th_diff = th_diff + 360; }
     else if ( th_diff >  180 ) { th_diff = th_diff - 360; }
 
+    linear_x = ((move_magnitude / linear_slowdown_dist ) * max_linear_speed);
+    linear_x =  std::max( std::min( linear_x, max_linear_speed ), -1 * max_linear_speed );
+
+    // linear_y = ((move_magnitude / linear_slowdown_dist ) * max_linear_speed);
+    // linear_y =  std::max(  std::min( linear_y, max_linear_speed ), -1 * max_linear_speed );
+
     double angular = (th_diff / angular_slowdown_dist) * max_ang_speed; 
     angular =  std::max(  std::min( angular, max_ang_speed ), -1 * max_ang_speed );
-
+    if( std::abs(th_diff) > angular_tolerance && std::abs(angular) < min_ang_speed ){
+        angular < 0 ? angular = -min_ang_speed : angular = min_ang_speed;
+    }
 
     if ( std::abs(th_diff) > 10 ){ linear_x = 0; linear_y = 0; }
 
