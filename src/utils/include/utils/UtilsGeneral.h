@@ -27,6 +27,38 @@ namespace Utils
         y = y_;
     }
 
+        static double Quotient_Remainder( double x, double y ){
+        double Quotient = floor( x / y );
+        double Remainder = x - (y * Quotient);
+
+        return Remainder;
+    }
+
+    static double close_angle( double ang ){
+    
+        if      ( ang < -180 ) { ang = ang + 360; }
+        else if ( ang >  180 ) { ang = ang - 360; }
+
+        return ang;
+    }
+
+    static float straight_ang( float angle ){
+        double angle_wall = 0;
+        const float split = 90;
+
+        double minDiff = 0;
+        for (int i = 0; i < (360.0 / split) + 1; i++){
+            double diff = std::abs( close_angle( angle - (i * split)) );
+            if (i == 0 || ( diff < minDiff)){
+                angle_wall = i * split;
+                minDiff = diff;
+            }
+        }
+        return angle_wall;
+    }
+
+
+
     class RollingMeanAccumulator {
         public:
             explicit RollingMeanAccumulator(size_t window_size = 10) 
