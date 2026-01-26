@@ -86,15 +86,15 @@ control_server:
       limit_high:
         pin: 9
         type: "input" # "input" or "output"
-        topic: "robot/sensor/limit_switch/high"
+        topic: "robot/sensor/limit_switch/high/raw"
       limit_low:
         pin: 8
         type: "input" # "input" or "output"
-        topic: "robot/sensor/limit_switch/low"
+        topic: "robot/sensor/limit_switch/low/raw"
       stop:
         pin: 10
         type: "input" # "input" or "output"
-        topic: "robot/button/stop"
+        topic: "robot/button/stop/raw"
     
     encoder:
       enabled: false
@@ -185,13 +185,16 @@ control_server:
 
     sharp:
       enabled: true
-      sensors: ["sharp1", "sharp2"]
-      sharp1:
+      sensors: ["sharp_right", "sharp_left", "sharp_arm"]
+      sharp_right:
         port: 22
-        topic: "ir_range1"
-      sharp2:
-        port: 25
-        topic: "ir_range2"
+        topic: "robot/sensor/sharp/right/raw"
+      sharp_left:
+        port: 23
+        topic: "robot/sensor/sharp/left/raw"
+      sharp_arm:
+        port: 24
+        topic: "robot/sensor/sharp/arm/raw"
 
     titan:
       enabled: true
@@ -203,12 +206,12 @@ control_server:
 
     ultrasonic:
       enabled: false
-      sensors: ["ultrasonic1", "ultrasonic2"]
-      ultrasonic1:
+      sensors: ["ultrasonic_right", "ultrasonic_left"]
+      ultrasonic_right:
         ping: 0
         echo: 1
-        topic: "ultrasonic_range1"
-      ultrasonic2:
+        topic: "robot/sensor/ultrasonic/right/raw"
+      ultrasonic_left:
         ping: 2
         echo: 3
-        topic: "ultrasonic_range2"
+        topic: "robot/sensor/ultrasonic/left/raw"

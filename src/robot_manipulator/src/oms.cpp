@@ -11,11 +11,11 @@ Oms::Oms() : Node("oms_node") {
     enc_sub_ = this->create_subscription<std_msgs::msg::Float32MultiArray>("motor/get_encoder", 10, 
         std::bind(&Oms::encCallback, this, std::placeholders::_1));
 
-    limit_high_sub_ = this->create_subscription<std_msgs::msg::Bool>("/robot/sensor/limit_switch/high", 10, 
+    limit_high_sub_ = this->create_subscription<std_msgs::msg::Bool>("/robot/sensor/limit_switch/high/raw", 10, 
         std::bind(&Oms::limit_high_Callback, this, std::placeholders::_1));
-    limit_low_sub_  = this->create_subscription<std_msgs::msg::Bool>("/robot/sensor/limit_switch/low", 10, 
+    limit_low_sub_  = this->create_subscription<std_msgs::msg::Bool>("/robot/sensor/limit_switch/low/raw", 10, 
         std::bind(&Oms::limit_low_Callback, this, std::placeholders::_1));
-    stop_button_sub_  = this->create_subscription<std_msgs::msg::Bool>("/robot/button/stop", 10, 
+    stop_button_sub_  = this->create_subscription<std_msgs::msg::Bool>("/robot/button/stop/raw", 10, 
         std::bind(&Oms::stop_Callback, this, std::placeholders::_1));
 
     speed_client_ = this->create_client<robot_control::srv::SetSpeed>("motor/set_motor_speed");
