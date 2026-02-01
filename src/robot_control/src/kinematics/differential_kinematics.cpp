@@ -21,8 +21,8 @@ DifferentialSpeeds DifferentialKimematics::inverse(Twist2D twist){
 
     DifferentialSpeeds wheels;
 
-    wheels.right = ((2.0 * twist.vx) + (twist.omega * L * 2.0)) / 2.0;   // [cm/s]
-    wheels.left  = ((2.0 * twist.vx) - (twist.omega * L * 2.0)) / 2.0;   // [cm/s]
+    wheels.right = ((2.0 * twist.vx) + (twist.omega * L * 2.0)) / 2.0;   // [m/s]
+    wheels.left  = ((2.0 * twist.vx) - (twist.omega * L * 2.0)) / 2.0;   // [m/s]
 
     if( invert_l ){ wheels.left  = -wheels.left;  }
     if( invert_r ){ wheels.right = -wheels.right; }
@@ -31,7 +31,7 @@ DifferentialSpeeds DifferentialKimematics::inverse(Twist2D twist){
 }
 
 double DifferentialKimematics::WheelSpeed( int encoder, double time ){
-    double speed  = ((2 * M_PI * R * encoder) / (ticks_per_rotation_ * time));   // [cm/s]
+    double speed  = ((2 * M_PI * R * encoder) / (ticks_per_rotation_ * time));   // [m/s]
 
     if ( time == 0 ) { speed  = 0; }
 

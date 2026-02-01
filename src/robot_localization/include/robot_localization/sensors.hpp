@@ -41,7 +41,7 @@ class Sensor : public rclcpp::Node
         void GetAngleCallback(std::shared_ptr<robot_localization::srv::GetAngle::Request> request, std::shared_ptr<robot_localization::srv::GetAngle::Response> response);
 
     private:
-    
+
         rclcpp::Subscription<sensor_msgs::msg::Range>::SharedPtr right_sharp_sub_;
         rclcpp::Subscription<sensor_msgs::msg::Range>::SharedPtr left_sharp_sub_;
         rclcpp::Subscription<sensor_msgs::msg::Range>::SharedPtr arm_sharp_sub_;
@@ -63,7 +63,7 @@ class Sensor : public rclcpp::Node
         double us_right_dist = 0;
         double us_left_dist  = 0;
 
-        const double baseline_distance = 24;
+        const double baseline_distance = 0.24;
 
 };
 
