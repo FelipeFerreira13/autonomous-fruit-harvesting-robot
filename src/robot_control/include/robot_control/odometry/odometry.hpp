@@ -15,6 +15,7 @@
 #include <tf2/utils.hpp>
 
 #include "utils/UtilsGeneral.h"
+#include "utils/srv/pose.hpp"
 
 class Odometry : public rclcpp::Node {
 public:
@@ -34,10 +35,10 @@ public:
 private:
     double getImu();
     void publishOdometry();
-    void SetPosition( double x, double y, double th );
     void integrateExact(double vx, double vy, double vth);
     void resetAccumulators();
     
+    void SetPosition( std::shared_ptr<utils::srv::Pose::Request> request, std::shared_ptr<utils::srv::Pose::Response> response );
 
     void imuCallback(const sensor_msgs::msg::Imu::SharedPtr msg);
     void twistVelCallback(const geometry_msgs::msg::Twist::SharedPtr msg);
@@ -45,6 +46,8 @@ private:
     rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr imu_subscriber_;
     rclcpp::Subscription<geometry_msgs::msg::Twist>::SharedPtr twist_sub_;
     rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr odom_publisher_;
+    rclcpp::Service<utils::srv::Pose>::SharedPtr set_service_;
+
 
     bool publish_tf_ = true;
     std::shared_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;

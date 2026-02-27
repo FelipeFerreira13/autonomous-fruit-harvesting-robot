@@ -10,6 +10,9 @@ Odometry::Odometry() : Node("odometry_node"){
 
     odom_publisher_ = this->create_publisher<nav_msgs::msg::Odometry>("/odom", 10);
 
+    set_service_ = this->create_service<utils::srv::Pose>( "robot/position/set_pose", 
+        std::bind(&Odometry::SetPosition, this, std::placeholders::_1, std::placeholders::_2));
+
     tf_broadcaster_ = std::make_shared<tf2_ros::TransformBroadcaster>(this);
 
     previous_time = this->now().seconds();
@@ -129,10 +132,11 @@ bool Odometry::updateAndPublish(double linear_x, double linear_y, double angular
     return true;
 }
 
-void Odometry::SetPosition( double x, double y, double th ){
-    x_ = x;
-    y_ = y;
-    heading_ = th;
+void Odometry::SetPosition( std::shared_ptr<utils::srv::Pose::Request> request, std::shared_ptr<utils::srv::Pose::Response> response ){
+
+    x_ = request->x;
+    y_ = request->y;
+    heading_ = request->theta;
 }
 
 void Odometry::integrateExact(double vx, double vy, double vth)
