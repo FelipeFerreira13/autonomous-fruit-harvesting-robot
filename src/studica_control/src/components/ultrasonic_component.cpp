@@ -76,7 +76,7 @@ void Ultrasonic::publish_range() {
     ultrasonic_->Ping();
     double distance_m = ultrasonic_->GetDistanceMM() / 1000.0;
 
-    if (distance_m < min_range || distance_m > max_range) distance_m = INFINITY;
+    if (distance_m < min_range || distance_m > max_range) distance_m = -1;
     
     sensor_msgs::msg::Range msg;
     msg.header.stamp = this->get_clock()->now();

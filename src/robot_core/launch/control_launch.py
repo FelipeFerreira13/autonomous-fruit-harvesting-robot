@@ -24,6 +24,13 @@ def generate_launch_description():
         output='screen'
     )
 
+    localization = Node(
+        package='robot_localization',
+        executable='main',
+        name='robot_localization',
+        output='screen'
+    )
+
     core = Node(
         package='robot_core',
         executable='main',
@@ -31,5 +38,5 @@ def generate_launch_description():
         output='screen'
     )
 
-    node = [ control, manipulator, core ]
+    node = [ control, manipulator, localization ]
     return LaunchDescription( node )

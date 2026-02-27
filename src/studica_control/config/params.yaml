@@ -82,7 +82,7 @@ control_server:
 
     dio:
       enabled: true
-      sensors: ["limit_high", "limit_low", "stop"]
+      sensors: ["limit_high", "limit_low", "stop", "start"]
       limit_high:
         pin: 9
         type: "input" # "input" or "output"
@@ -95,6 +95,10 @@ control_server:
         pin: 10
         type: "input" # "input" or "output"
         topic: "robot/button/stop/raw"
+      start:
+        pin: 11
+        type: "input" # "input" or "output"
+        topic: "robot/button/start/raw"
     
     encoder:
       enabled: false

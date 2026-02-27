@@ -12,13 +12,11 @@ ToPoseActionServer::ToPoseActionServer() : Node("to_pose_server")
 
   cmd_vel_publisher_ = this->create_publisher<geometry_msgs::msg::Twist>("/cmd_vel", 10);
 
-  odom_sub_ = this->create_subscription<nav_msgs::msg::Odometry>(
-    "/odom", 10,
+  odom_sub_ = this->create_subscription<nav_msgs::msg::Odometry>("/odom", 10,
     std::bind(&ToPoseActionServer::odom_callback, this, std::placeholders::_1)
   );
 
-  cancel_srv_ = this->create_service<robot_control::srv::CancelToPose>(
-    "/to_pose/cancel", 
+  cancel_srv_ = this->create_service<robot_control::srv::CancelToPose>("/to_pose/cancel", 
     std::bind(&ToPoseActionServer::cancel_action, this, std::placeholders::_1, std::placeholders::_2)
   );
 

@@ -20,6 +20,7 @@
   
   <depend>robot_control</depend>
   <depend>robot_manipulator</depend>
+  <depend>robot_localization</depend>
   <depend>utils</depend>
 
   <export>

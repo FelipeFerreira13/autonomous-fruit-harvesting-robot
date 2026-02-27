@@ -17,13 +17,13 @@ def generate_launch_description():
         parameters=[params_file]
     )
 
-    ekf = Node(
-        package='robot_localization',
-        executable='ekf_node',
-        name='ekf_filter_node',
-        output='screen',
-        parameters=[os.path.join(pkg_share, 'config', 'ekf.yaml')]
-    )
+    # ekf = Node(
+    #     package='robot_localization',
+    #     executable='ekf_node',
+    #     name='ekf_filter_node',
+    #     output='screen',
+    #     parameters=[os.path.join(pkg_share, 'config', 'ekf.yaml')]
+    # )
 
     base_tf = Node(
         package='tf2_ros',
@@ -44,5 +44,9 @@ def generate_launch_description():
         output='screen'
     )
 
-    nodes = [manual_composition, ekf, base_tf, imu_tf, rosbridge_server]
+    nodes = [manual_composition, 
+            #  ekf, 
+             base_tf, 
+             imu_tf, 
+             rosbridge_server]
     return LaunchDescription(nodes)

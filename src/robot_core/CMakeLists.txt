@@ -9,9 +9,12 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_action REQUIRED)
+find_package(std_msgs REQUIRED)
 find_package(utils REQUIRED)
 find_package(robot_control REQUIRED)
 find_package(robot_manipulator REQUIRED)
+find_package(robot_localization REQUIRED)
+
 
 
 # --------------------------------------------------
@@ -27,9 +30,11 @@ target_include_directories(definition
 
 ament_target_dependencies(definition 
   rclcpp
+  std_msgs
   utils
   robot_control
   robot_manipulator
+  robot_localization
 )
 
 # --------------------------------------------------
@@ -45,9 +50,11 @@ target_include_directories(procedures
 
 ament_target_dependencies(procedures 
   rclcpp
+  std_msgs
   utils
   robot_control
   robot_manipulator
+  robot_localization
 )
 
 # --------------------------------------------------
@@ -63,9 +70,11 @@ target_include_directories(main_task
 
 ament_target_dependencies(main_task 
   rclcpp
+  std_msgs
   utils
   robot_control
   robot_manipulator
+  robot_localization
 )
 
 target_link_libraries(main_task
@@ -121,10 +130,12 @@ ament_export_targets(export_${PROJECT_NAME})
 ament_export_dependencies(
   rclcpp
   rclcpp_action
+  std_msgs
   std_srvs
   utils
   robot_control
   robot_manipulator
+  robot_localization
 )
 
 ament_package()

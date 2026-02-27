@@ -59,7 +59,7 @@ void Sharp::publish_range() {
     double min_range = 0.1, max_range = 0.8;
     float distance = sharp_->GetDistance() / 100.0;
 
-    if (distance < min_range || distance > max_range) distance = INFINITY;
+    if (distance < min_range || distance > max_range) distance = -1;
 
     sensor_msgs::msg::Range msg;
     msg.header.stamp = this->get_clock()->now();

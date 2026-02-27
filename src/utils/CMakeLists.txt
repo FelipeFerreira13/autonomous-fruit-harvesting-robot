@@ -8,6 +8,7 @@ find_package(rosidl_default_generators REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/Float32.srv"
   "srv/Int32.srv"
+  "srv/Pose.srv"
   DEPENDENCIES 
 )
 
