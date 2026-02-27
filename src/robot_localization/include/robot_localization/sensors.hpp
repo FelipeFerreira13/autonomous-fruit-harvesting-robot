@@ -1,13 +1,21 @@
 #ifndef SENSORS
 #define SENSORS
 
+#include <string.h>
+#include <math.h>
+#include <chrono>
+
 #include "rclcpp/rclcpp.hpp"
+#include <rclcpp_action/rclcpp_action.hpp>
 
 #include <sensor_msgs/msg/range.hpp>
 #include <sensor_msgs/msg/laser_scan.hpp>
 
 #include <robot_localization/srv/get_data.hpp>
 #include <robot_localization/srv/get_angle.hpp>
+#include <robot_localization/srv/sensor_driver.hpp>
+#include <robot_localization/action/sensor_command.hpp>
+
 
 #include <geometry_msgs/msg/twist.hpp>
 
@@ -18,8 +26,10 @@
 
 #include <utils/UtilsGeneral.h>
 
-#include <string.h>
-#include <math.h>
+
+using SensorCommand = robot_localization::action::SensorCommand;
+using GoalHandleSensor = rclcpp_action::ServerGoalHandle<SensorCommand>;
+
 
 class Sensor : public rclcpp::Node
 {
@@ -35,13 +45,9 @@ class Sensor : public rclcpp::Node
         double GetLeftUS();
 
         float sensor_mean( double & sensor_dist, int samples );
-
         float get_angle_wall( int sample );
-        float get_angle( float angle);
 
-        void linear_align( float dist, std::string direction );
-
-        void right_sharpCallback(const sensor_msgs::msg::Range::SharedPtr msg){ sharp_right_dist = msg->range; }
+        void right_sharpCallback(const sensor_msgs::msg::Range::SharedPtr msg){ std::lock_guard<std::mutex> lock(mtx_); sharp_right_dist = msg->range; cv_.notify_all(); }
         void left_sharpCallback(const sensor_msgs::msg::Range::SharedPtr msg){ sharp_left_dist = msg->range; }
         void arm_sharpCallback(const sensor_msgs::msg::Range::SharedPtr msg){ sharp_arm_dist = msg->range; }
         void right_ultrasonicCallback(const sensor_msgs::msg::Range::SharedPtr msg){ us_right_dist = msg->range; }
@@ -50,10 +56,19 @@ class Sensor : public rclcpp::Node
 
         void odom_callback(const nav_msgs::msg::Odometry::SharedPtr msg);
 
-        void GetCallback(std::shared_ptr<robot_localization::srv::GetData::Request> request, std::shared_ptr<robot_localization::srv::GetData::Response> response);
-        void GetAngleCallback(std::shared_ptr<robot_localization::srv::GetAngle::Request> request, std::shared_ptr<robot_localization::srv::GetAngle::Response> response);
+        rclcpp_action::GoalResponse handle_goal( const rclcpp_action::GoalUUID &, std::shared_ptr<const SensorCommand::Goal> goal);
+        rclcpp_action::CancelResponse handle_cancel(const std::shared_ptr<GoalHandleSensor>);
+        void handle_accepted(const std::shared_ptr<GoalHandleSensor> goal_handle);
+        void execute(const std::shared_ptr<GoalHandleSensor> goal_handle);
+
+        void get_sensor  ( const std::shared_ptr<GoalHandleSensor> goal_handle, std::shared_ptr<SensorCommand::Result> result );
+        void get_angle   ( const std::shared_ptr<GoalHandleSensor> goal_handle, std::shared_ptr<SensorCommand::Result> result );
+        void linear_align( const std::shared_ptr<GoalHandleSensor> goal_handle, std::shared_ptr<SensorCommand::Result> result );
+
 
     private:
+
+        rclcpp_action::Server<SensorCommand>::SharedPtr action_server_;
 
         rclcpp::Subscription<sensor_msgs::msg::Range>::SharedPtr right_sharp_sub_;
         rclcpp::Subscription<sensor_msgs::msg::Range>::SharedPtr left_sharp_sub_;
@@ -67,6 +82,7 @@ class Sensor : public rclcpp::Node
 
         rclcpp::Service<robot_localization::srv::GetData>::SharedPtr get_sensor_srv_;
         rclcpp::Service<robot_localization::srv::GetAngle>::SharedPtr get_angle_srv_;
+        rclcpp::Service<robot_localization::srv::SensorDriver>::SharedPtr linear_align_srv_;
 
         Pose2D robot_position;
         
@@ -93,6 +109,11 @@ class Sensor : public rclcpp::Node
         double left_scan;
         double right_scan;
         double front_scan;
+
+
+        bool process_done = false;
+        std::mutex mtx_;
+        std::condition_variable cv_;
 
 };
 

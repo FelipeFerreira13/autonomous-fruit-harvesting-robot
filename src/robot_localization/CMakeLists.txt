@@ -7,6 +7,7 @@ endif()
 
 # find dependencies
 find_package(rclcpp REQUIRED)
+find_package(rclcpp_action REQUIRED)
 find_package(std_srvs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
@@ -25,6 +26,8 @@ find_package(utils REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/GetData.srv"
   "srv/GetAngle.srv"
+  "srv/SensorDriver.srv"
+  "action/SensorCommand.action"
   DEPENDENCIES
 )
 
@@ -43,6 +46,7 @@ target_include_directories(sensor
 
 ament_target_dependencies(sensor 
   rclcpp
+  rclcpp_action
   sensor_msgs
   nav_msgs
   geometry_msgs
@@ -92,6 +96,7 @@ ament_export_include_directories(include)
 ament_export_targets(export_${PROJECT_NAME})
 ament_export_dependencies(
   rclcpp
+  rclcpp_action
   std_srvs
   sensor_msgs
   nav_msgs

@@ -4,18 +4,30 @@
 #include <string>
 #include <memory>
 #include <thread>
+#include <chrono>
 
 #include "rclcpp/rclcpp.hpp"
 #include <rclcpp_action/rclcpp_action.hpp>
 
+#include <std_msgs/msg/bool.hpp>
+
 #include "robot_control/controller/to_pose_server.hpp"
+
+#include "robot_localization/srv/sensor_driver.hpp"
+#include "robot_localization/srv/get_data.hpp"
 
 #include "robot_control/action/to_pose.hpp"
 #include "robot_manipulator/action/oms_command.hpp"
+#include "robot_localization/action/sensor_command.hpp"
+
+
+#include "utils/srv/pose.hpp"
 
 
 using ToPose = robot_control::action::ToPose;
 using OmsCommand = robot_manipulator::action::OmsCommand;
+using SensorCommand = robot_localization::action::SensorCommand;
+
 
 class Core : public rclcpp::Node {
     public:
@@ -24,25 +36,54 @@ class Core : public rclcpp::Node {
 
         void run();
 
+        // rclcpp::executors::MultiThreadedExecutor executor;
+
     private:
+
         std::string execute_ = "";
 
         std::thread run_thread_;
-
+ 
         rclcpp::TimerBase::SharedPtr timer_;
+
+        rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr start_sub_;
         rclcpp_action::Client<ToPose>::SharedPtr to_pose_c_;
         rclcpp_action::Client<OmsCommand>::SharedPtr oms_driver_c_;
+        rclcpp_action::Client<SensorCommand>::SharedPtr sensor_c_;
+        rclcpp::Client<robot_localization::srv::SensorDriver>::SharedPtr linear_align_c_;
+        rclcpp::Client<robot_localization::srv::GetData>::SharedPtr get_sensor_c_;
+        rclcpp::Client<utils::srv::Pose>::SharedPtr set_position_c_;
+
+
+        void StartButtonCallback(const std_msgs::msg::Bool::SharedPtr msg){ 
+
+            if (msg->data){
+                std::lock_guard<std::mutex> lock(start_mutex_);
+                start_button_state = true;
+                start_cv_.notify_one();
+            }
+        }
 
         template<typename ActionT>
-        void wait_for_action( typename rclcpp_action::Client<ActionT>::SharedPtr & client, typename ActionT::Goal goal );
+        typename rclcpp_action::ClientGoalHandle<ActionT>::WrappedResult wait_for_action( typename rclcpp_action::Client<ActionT>::SharedPtr & client, typename ActionT::Goal goal );
 
         void delay( int time ){ std::this_thread::sleep_for( std::chrono::milliseconds(time) ); }
         void position_driver( double x, double y, double th );
         void oms_driver( double height );
         void oms_reset( double direction );
+        void linear_align( double dist, std::string direction );
+        void set_position( double x, double y, double th );
+        void start_button();
+        double get_sensor( std::string sensor );
+
 
 
         void main_task();
+
+
+        std::mutex start_mutex_;
+        std::condition_variable start_cv_;
+        bool start_button_state = true;
 
 };
 
