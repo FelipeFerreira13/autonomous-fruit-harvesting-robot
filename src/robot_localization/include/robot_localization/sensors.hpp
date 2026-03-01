@@ -48,10 +48,10 @@ class Sensor : public rclcpp::Node
         float get_angle_wall( int sample );
 
         void right_sharpCallback(const sensor_msgs::msg::Range::SharedPtr msg){ std::lock_guard<std::mutex> lock(mtx_); sharp_right_dist = msg->range; cv_.notify_all(); }
-        void left_sharpCallback(const sensor_msgs::msg::Range::SharedPtr msg){ sharp_left_dist = msg->range; }
-        void arm_sharpCallback(const sensor_msgs::msg::Range::SharedPtr msg){ sharp_arm_dist = msg->range; }
-        void right_ultrasonicCallback(const sensor_msgs::msg::Range::SharedPtr msg){ us_right_dist = msg->range; }
-        void left_ultrasonicCallback(const sensor_msgs::msg::Range::SharedPtr msg){ us_left_dist = msg->range; }
+        void left_sharpCallback(const sensor_msgs::msg::Range::SharedPtr msg){ std::lock_guard<std::mutex> lock(mtx_); sharp_left_dist = msg->range; cv_.notify_all(); }
+        void arm_sharpCallback(const sensor_msgs::msg::Range::SharedPtr msg){ std::lock_guard<std::mutex> lock(mtx_); sharp_arm_dist = msg->range; cv_.notify_all(); }
+        void right_ultrasonicCallback(const sensor_msgs::msg::Range::SharedPtr msg){ std::lock_guard<std::mutex> lock(mtx_); us_right_dist = msg->range; cv_.notify_all(); }
+        void left_ultrasonicCallback(const sensor_msgs::msg::Range::SharedPtr msg){ std::lock_guard<std::mutex> lock(mtx_); us_left_dist = msg->range; cv_.notify_all(); }
         void scanCallback( const sensor_msgs::msg::LaserScan::SharedPtr msg );
 
         void odom_callback(const nav_msgs::msg::Odometry::SharedPtr msg);
@@ -65,6 +65,8 @@ class Sensor : public rclcpp::Node
         void get_angle   ( const std::shared_ptr<GoalHandleSensor> goal_handle, std::shared_ptr<SensorCommand::Result> result );
         void linear_align( const std::shared_ptr<GoalHandleSensor> goal_handle, std::shared_ptr<SensorCommand::Result> result );
 
+        void PrintScan();
+        double scan_range( double value, double range );
 
     private:
 
@@ -102,13 +104,15 @@ class Sensor : public rclcpp::Node
         const double baseline_distance = 0.24;
 
         /* Lidar */
-        int left_ang  = 0;
-        int right_ang = 180;
+        int left_ang  = 180;
+        int right_ang = 5;
         int front_ang = 90;
 
         double left_scan;
         double right_scan;
         double front_scan;
+
+        sensor_msgs::msg::LaserScan last_scan;
 
 
         bool process_done = false;
@@ -116,6 +120,7 @@ class Sensor : public rclcpp::Node
         std::condition_variable cv_;
 
 };
+
 
 void Sensor::odom_callback(const nav_msgs::msg::Odometry::SharedPtr msg){
   robot_position.x     = msg->pose.pose.position.x;
@@ -128,13 +133,40 @@ void Sensor::scanCallback( const sensor_msgs::msg::LaserScan::SharedPtr msg ){
     double ang_diff = (msg->angle_max - msg->angle_min);
     double n_ang    = ang_diff / msg->angle_increment;   
 
-    int i_left  = ((left_ang  * ( M_PI / 180.0 ) - msg->angle_min) / ang_diff) * n_ang;
-    int i_right = ((right_ang * ( M_PI / 180.0 ) - msg->angle_min) / ang_diff) * n_ang;
-    int i_front = ((front_ang * ( M_PI / 180.0 ) - msg->angle_min) / ang_diff) * n_ang;
+    int i_left  = left_ang  * ( n_ang / 360.0 );
+    int i_right = right_ang * ( n_ang / 360.0 );
+    int i_front = front_ang * ( n_ang / 360.0 );
 
     left_scan  = msg->ranges[i_left];
     right_scan = msg->ranges[i_right];
     front_scan = msg->ranges[i_front];
+
+    last_scan = *msg;
+
 }
+
+void Sensor::PrintScan(){
+
+    double ang_diff = (last_scan.angle_max - last_scan.angle_min);
+    double n_ang    = ang_diff / last_scan.angle_increment;   
+
+    RCLCPP_INFO(this->get_logger(), "angle_max: %f.2, angle_min: %f.2, angle_increment: %f.2", last_scan.angle_max ,last_scan.angle_min, last_scan.angle_increment);
+
+
+    for( int i = 0; i < 360; i++ ){
+        int angle  = i * ( n_ang / 360.0 );
+        RCLCPP_INFO(this->get_logger(), "Scan %i: %f.2 Scan %i: %f.2", i, last_scan.ranges[i], angle, last_scan.ranges[angle]);
+    }
+}
+
+double Sensor::scan_range( double value, double range ){
+    return value >= range ? value - range : value;
+}
+
+double Sensor::GetRightSharp(){ return sensor_mean( sharp_right_dist, 10 ); }
+double Sensor::GetLeftSharp(){ return sensor_mean( sharp_left_dist, 10 ); }
+double Sensor::GetArmSharp(){ return sensor_mean( sharp_arm_dist, 10 ); }
+double Sensor::GetRightUS(){ return sensor_mean( us_right_dist, 10 ); }
+double Sensor::GetLeftUS(){ return sensor_mean( us_left_dist, 10 ); }
 
 #endif

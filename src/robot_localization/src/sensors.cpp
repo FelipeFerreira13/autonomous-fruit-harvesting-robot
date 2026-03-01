@@ -13,7 +13,8 @@ Sensor::Sensor() : Node("sensor_node") {
     left_ultrasonic_sub_ = this->create_subscription<sensor_msgs::msg::Range>("robot/sensor/ultrasonic/left/raw", 10, 
         std::bind(&Sensor::left_ultrasonicCallback, this, std::placeholders::_1));
 
-    scan_sub_ = this->create_subscription<sensor_msgs::msg::LaserScan>("scan", 10, 
+    scan_sub_ = this->create_subscription<sensor_msgs::msg::LaserScan>("/scan", 
+        rclcpp::SensorDataQoS(),    // Best Effort
         std::bind(&Sensor::scanCallback, this, std::placeholders::_1));
 
     odom_sub_ = this->create_subscription<nav_msgs::msg::Odometry>("/odom", 10,
@@ -124,6 +125,8 @@ void Sensor::get_angle( const std::shared_ptr<GoalHandleSensor> goal_handle, std
 
 void Sensor::linear_align( const std::shared_ptr<GoalHandleSensor> goal_handle, std::shared_ptr<SensorCommand::Result> result ){
     
+    PrintScan();
+    
     double dist = goal_handle->get_goal()->value;
     std::string direction = goal_handle->get_goal()->sensor;
 
@@ -139,10 +142,10 @@ void Sensor::linear_align( const std::shared_ptr<GoalHandleSensor> goal_handle, 
     rclcpp::Rate rate(20);
     while( count < 5 ){
 
-        if     ( direction.compare( "front" ) == 0 ){ sensor_dist = sharp_right_dist; }
-        else if( direction.compare( "left"  ) == 0 ){ sensor_dist = right_scan; }
-        else if( direction.compare( "right" ) == 0 ){ sensor_dist = left_scan;  }
-        else if( direction.compare( "back"  ) == 0 ){ sensor_dist = front_scan; }
+        if     ( direction.compare( "front"  ) == 0 ){ sensor_dist = sharp_right_dist; }
+        else if( direction.compare( "right"  ) == 0 ){ sensor_dist = right_scan; }
+        else if( direction.compare( "left"   ) == 0 ){ sensor_dist = left_scan;  }
+        else if( direction.compare( "back"   ) == 0 ){ sensor_dist = front_scan; }
 
 
         double linear_dist_offset = 0.075; // [m]
@@ -207,8 +210,8 @@ void Sensor::linear_align( const std::shared_ptr<GoalHandleSensor> goal_handle, 
 
         cmd_vel_publisher_->publish(cmd);
 
-        RCLCPP_INFO(this->get_logger(), "sensor_dist: %f dist: %f", sensor_dist, dist);
-        RCLCPP_INFO(this->get_logger(), "vx: %f vy: %f vth: %f", cmd.linear.x, cmd.linear.y, cmd.angular.z);
+        // RCLCPP_INFO(this->get_logger(), "sensor_dist: %f dist: %f", sensor_dist, dist);
+        // RCLCPP_INFO(this->get_logger(), "vx: %f vy: %f vth: %f", cmd.linear.x, cmd.linear.y, cmd.angular.z);
 
         rate.sleep();
     }
@@ -242,7 +245,7 @@ float Sensor::sensor_mean( double & sensor_dist, int samples ){
             count++;
         }
 
-        RCLCPP_INFO(this->get_logger(), "dist: %f", dist );
+        // RCLCPP_INFO(this->get_logger(), "dist: %f", dist );
 
 
         count_out++;
@@ -251,10 +254,3 @@ float Sensor::sensor_mean( double & sensor_dist, int samples ){
     process_done = true;
     return average;
 }
-
-
-double Sensor::GetRightSharp(){ return sensor_mean( sharp_right_dist, 10 ); }
-double Sensor::GetLeftSharp(){ return sensor_mean( sharp_left_dist, 10 ); }
-double Sensor::GetArmSharp(){ return sensor_mean( sharp_arm_dist, 10 ); }
-double Sensor::GetRightUS(){ return sensor_mean( us_right_dist, 10 ); }
-double Sensor::GetLeftUS(){ return sensor_mean( us_left_dist, 10 ); }
