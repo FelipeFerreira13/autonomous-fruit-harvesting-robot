@@ -9,7 +9,7 @@ Controller::Controller(const std::string kinematics) :
     enc_sub_ = this->create_subscription<std_msgs::msg::Float32MultiArray>("motor/get_encoder", 10, 
         std::bind(&Controller::encCallback, this, std::placeholders::_1));
 
-    stop_button_sub_  = this->create_subscription<std_msgs::msg::Bool>("/robot/button/stop", 10, 
+    stop_button_sub_  = this->create_subscription<std_msgs::msg::Bool>("/robot/button/stop/raw", 10, 
         std::bind(&Controller::stop_Callback, this, std::placeholders::_1));
 
     twist_pub_ = this->create_publisher<geometry_msgs::msg::Twist>("robot/twist", 10);
@@ -45,11 +45,11 @@ void Controller::cmdVelCallback(const geometry_msgs::msg::Twist::SharedPtr msg) 
     double dt = current_time - previous_time_cmd;
     previous_time_cmd = current_time;
 
-    RCLCPP_INFO(this->get_logger(), "dvx=%.3f dvy=%.3f dvth=%.2f cvx=%.3f cvy=%.3f cvth=%.2f dt=%.2f", 
-        msg->linear.x, msg->linear.y, msg->angular.z, 
-        robot_twist.linear.x, robot_twist.linear.y, robot_twist.angular.z,
-        dt
-    );
+    // RCLCPP_INFO(this->get_logger(), "dvx=%.3f dvy=%.3f dvth=%.2f cvx=%.3f cvy=%.3f cvth=%.2f dt=%.2f", 
+    //     msg->linear.x, msg->linear.y, msg->angular.z, 
+    //     robot_twist.linear.x, robot_twist.linear.y, robot_twist.angular.z,
+    //     dt
+    // );
 
     if (dt < 0.0001 || dt > 0.5) return;
 

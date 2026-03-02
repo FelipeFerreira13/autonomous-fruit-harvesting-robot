@@ -27,7 +27,7 @@ namespace Utils
         y = y_;
     }
 
-        static double Quotient_Remainder( double x, double y ){
+    static double Quotient_Remainder( double x, double y ){
         double Quotient = floor( x / y );
         double Remainder = x - (y * Quotient);
 
@@ -44,7 +44,7 @@ namespace Utils
 
     static float straight_ang( float angle ){
         double angle_wall = 0;
-        const float split = 90;
+        const float split = 30;
 
         double minDiff = 0;
         for (int i = 0; i < (360.0 / split) + 1; i++){

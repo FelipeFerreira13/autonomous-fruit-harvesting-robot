@@ -71,13 +71,16 @@ void Sensor::get_sensor( const std::shared_ptr<GoalHandleSensor> goal_handle, st
     std::string sensor = goal_handle->get_goal()->sensor;
 
     double dist = -1;
-    if     ( sensor == "sharp_right" )     { dist = GetRightSharp(); }
-    else if( sensor == "sharp_left" )      { dist = GetLeftSharp(); }
-    else if( sensor == "sharp_arm" )       { dist = GetArmSharp(); }
-    else if( sensor == "ultrasonic_right" ){ dist = GetRightUS(); }
-    else if( sensor == "ultrasonic_left" ) { dist = GetLeftUS(); }
+    if     ( sensor == "sharp_right" )     { dist = sensor_mean(sharp_right_dist, 5); }
+    else if( sensor == "sharp_left" )      { dist = sensor_mean(sharp_left_dist, 5); }
+    else if( sensor == "sharp_arm" )       { dist = sensor_mean(sharp_arm_dist, 5); }
+    else if( sensor == "ultrasonic_right" ){ dist = sensor_mean(us_right_dist, 5); }
+    else if( sensor == "ultrasonic_left" ) { dist = sensor_mean(us_left_dist, 5); }
+    else if( sensor == "laser_back" )      { dist = sensor_mean(front_scan, 5); }
+    else if( sensor == "laser_left" )      { dist = sensor_mean(left_scan,  5); }
+    else if( sensor == "laser_right" )     { dist = sensor_mean(right_scan, 5); }
 
-    RCLCPP_INFO(this->get_logger(), "Get sensor %s: %f", sensor, dist);
+    // RCLCPP_INFO(this->get_logger(), "Get sensor %s: %f", sensor.c_str(), dist);
 
     result->success = true;
     result->value = dist;
@@ -125,7 +128,7 @@ void Sensor::get_angle( const std::shared_ptr<GoalHandleSensor> goal_handle, std
 
 void Sensor::linear_align( const std::shared_ptr<GoalHandleSensor> goal_handle, std::shared_ptr<SensorCommand::Result> result ){
     
-    PrintScan();
+    // PrintScan();
     
     double dist = goal_handle->get_goal()->value;
     std::string direction = goal_handle->get_goal()->sensor;
@@ -135,7 +138,7 @@ void Sensor::linear_align( const std::shared_ptr<GoalHandleSensor> goal_handle, 
     float prev_speed = 0;
     float sensor_dist = 0;
 
-    int des_ang = Utils::straight_ang( robot_position.theta );
+    double des_ang = Utils::straight_ang( robot_position.theta );
 
     geometry_msgs::msg::Twist cmd;
 
@@ -157,9 +160,6 @@ void Sensor::linear_align( const std::shared_ptr<GoalHandleSensor> goal_handle, 
         desired_v =  std::max( std::min( desired_v, max_linear_speed ), -1 * max_linear_speed );
         if( std::abs(desired_v) < min_linear_speed ){
           desired_v > 0 ? desired_v = min_linear_speed : desired_v = -min_linear_speed; }
-
-        if( std::abs((dist - sensor_dist)) < linear_tolerance ){ count++; }
-        else if( sensor_dist > 0 ){ count = 0; }
 
         if( std::abs((dist - sensor_dist)) < linear_tolerance / 2.0 && sensor_dist != 0 ){ desired_v = 0; }
 
@@ -210,8 +210,15 @@ void Sensor::linear_align( const std::shared_ptr<GoalHandleSensor> goal_handle, 
 
         cmd_vel_publisher_->publish(cmd);
 
+        RCLCPP_INFO(this->get_logger(), "theta: %f", robot_position.theta);
+
         // RCLCPP_INFO(this->get_logger(), "sensor_dist: %f dist: %f", sensor_dist, dist);
-        // RCLCPP_INFO(this->get_logger(), "vx: %f vy: %f vth: %f", cmd.linear.x, cmd.linear.y, cmd.angular.z);
+        RCLCPP_INFO(this->get_logger(), "vx: %f vy: %f vth: %f", cmd.linear.x, cmd.linear.y, cmd.angular.z);
+
+        if( std::abs((dist - sensor_dist)) < linear_tolerance && desired_vth == 0 )
+            { count++; }
+        else if( sensor_dist > 0 )
+            { count = 0; }
 
         rate.sleep();
     }
@@ -229,7 +236,6 @@ float Sensor::sensor_mean( double & sensor_dist, int samples ){
     int count_out = 0;
 
     float average = 0;
-    float prev_dist = 0;
 
     rclcpp::Rate rate(10);
     while ( count < samples && count_out < 30 ){
@@ -246,7 +252,6 @@ float Sensor::sensor_mean( double & sensor_dist, int samples ){
         }
 
         // RCLCPP_INFO(this->get_logger(), "dist: %f", dist );
-
 
         count_out++;
         rate.sleep();

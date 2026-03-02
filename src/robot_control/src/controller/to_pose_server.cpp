@@ -116,7 +116,7 @@ void ToPoseActionServer::execute(const std::shared_ptr<GoalHandleToPose> goal_ha
     feedback->goal_reached = goal_reached;
     goal_handle->publish_feedback(feedback);
 
-    RCLCPP_INFO(this->get_logger(), "vx=%.3f vy=%.3f vth=%.2f", cmd.linear.x, cmd.linear.y, cmd.angular.z);
+    // RCLCPP_INFO(this->get_logger(), "vx=%.3f vy=%.3f vth=%.2f", cmd.linear.x, cmd.linear.y, cmd.angular.z);
     RCLCPP_INFO(this->get_logger(), "Current  x=%.3f y=%.3f theta=%.2f", current.x, current.y, current.theta);
 
     rate.sleep();

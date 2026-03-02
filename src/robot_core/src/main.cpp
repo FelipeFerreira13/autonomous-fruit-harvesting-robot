@@ -13,6 +13,8 @@ Core::Core(const std::string execute) : Node("core_node"), execute_(execute) {
     linear_align_c_ = this->create_client<robot_localization::srv::SensorDriver>("robot/sensor/sensor_driver");
     get_sensor_c_   = this->create_client<robot_localization::srv::GetData>("robot/sensor/filtered/distance");
     set_position_c_ = this->create_client<utils::srv::Pose>("robot/position/set_pose");
+    set_servo_c_    = this->create_client<robot_manipulator::srv::SetServo>("robot/servo/set");
+
 }
 
 void Core::run(){

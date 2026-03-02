@@ -134,6 +134,8 @@ bool Odometry::updateAndPublish(double linear_x, double linear_y, double angular
 
 void Odometry::SetPosition( std::shared_ptr<utils::srv::Pose::Request> request, std::shared_ptr<utils::srv::Pose::Response> response ){
 
+    integrateExact(0,0,0);
+
     x_ = request->x;
     y_ = request->y;
     heading_ = request->theta;
@@ -147,8 +149,8 @@ void Odometry::integrateExact(double vx, double vy, double vth)
     x_ += x;
     y_ += y;
 
-    if (use_imu_) { heading_ += this->getImu();
-    }else         { heading_ += vth; }
+    if (use_imu_) { heading_ += this->getImu(); }
+    else          { heading_ += vth; }
 
     if      ( heading_ <  0       ) { heading_ += 2 * M_PI; }
     else if ( heading_ > 2 * M_PI ) { heading_ -= 2 * M_PI; }

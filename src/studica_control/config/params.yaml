@@ -167,11 +167,11 @@ control_server:
         type: "standard" # "standard", "continuous", or "linear"
         topic: "/servo/gripper"
       servo_base:
-        port: 13
+        port: 14
         type: "standard" 
         topic: "/servo/base"
       servo_arm:
-        port: 14
+        port: 13
         type: "standard" 
         topic: "/servo/arm"
       servo_elbow:
