@@ -23,6 +23,7 @@ find_package(control_toolbox REQUIRED)
 # --------------------------------------------------
 rosidl_generate_interfaces(${PROJECT_NAME}
   "action/OmsCommand.action"
+  "srv/SetServo.srv"
   DEPENDENCIES
 )
 
@@ -68,6 +69,8 @@ ament_target_dependencies(servo
   utils
   robot_control
 )
+
+target_link_libraries( servo "${typesupport_target}" )
 
 # --------------------------------------------------
 # Main executable

@@ -12,14 +12,14 @@
 #include <std_msgs/msg/bool.hpp>
 
 #include "robot_control/controller/to_pose_server.hpp"
+#include "robot_control/action/to_pose.hpp"
 
 #include "robot_localization/srv/sensor_driver.hpp"
 #include "robot_localization/srv/get_data.hpp"
-
-#include "robot_control/action/to_pose.hpp"
-#include "robot_manipulator/action/oms_command.hpp"
 #include "robot_localization/action/sensor_command.hpp"
 
+#include "robot_manipulator/action/oms_command.hpp"
+#include "robot_manipulator/srv/set_servo.hpp"
 
 #include "utils/srv/pose.hpp"
 
@@ -53,6 +53,8 @@ class Core : public rclcpp::Node {
         rclcpp::Client<robot_localization::srv::SensorDriver>::SharedPtr linear_align_c_;
         rclcpp::Client<robot_localization::srv::GetData>::SharedPtr get_sensor_c_;
         rclcpp::Client<utils::srv::Pose>::SharedPtr set_position_c_;
+        rclcpp::Client<robot_manipulator::srv::SetServo>::SharedPtr set_servo_c_;
+
 
 
         void StartButtonCallback(const std_msgs::msg::Bool::SharedPtr msg){ 
@@ -75,8 +77,14 @@ class Core : public rclcpp::Node {
         void set_position( double x, double y, double th );
         void start_button();
         double get_sensor( std::string sensor );
+        void set_servo( std::string servo, int angle );
 
-
+        double SB(); 
+        double SBL();
+        double SBR();
+        double SL();
+        double SR();
+        double SF();
 
         void main_task();
 
@@ -84,6 +92,13 @@ class Core : public rclcpp::Node {
         std::mutex start_mutex_;
         std::condition_variable start_cv_;
         bool start_button_state = true;
+
+        double sensor_offset_back = 10.0;
+        double sensor_offset_back_right = 0.0;
+        double sensor_offset_back_left = 0.0;
+        double sensor_offset_front = 10.0;
+        double sensor_offset_left = 10.0;
+        double sensor_offset_right = 10.0;
 
 };
 

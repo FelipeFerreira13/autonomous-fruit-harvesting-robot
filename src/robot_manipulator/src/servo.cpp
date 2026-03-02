@@ -9,18 +9,8 @@ Servo::Servo() : Node("servo_node") {
     wrist_c_    = this->create_client<utils::srv::Int32>( "/servo/wrist/set_servo_angle"   );
     elevator_c_ = this->create_client<utils::srv::Int32>( "/servo/elevator/set_servo_angle");
 
-    gripper_s_  = this->create_service<utils::srv::Int32>( "/robot/servo/gripper",
-        std::bind(&Servo::set_gripper, this, std::placeholders::_1, std::placeholders::_2));
-    base_s_     = this->create_service<utils::srv::Int32>( "/robot/servo/base",
-        std::bind(&Servo::set_base, this, std::placeholders::_1, std::placeholders::_2));
-    arm_s_      = this->create_service<utils::srv::Int32>( "/robot/servo/arm",
-        std::bind(&Servo::set_arm, this, std::placeholders::_1, std::placeholders::_2));
-    elbow_s_    = this->create_service<utils::srv::Int32>( "/robot/servo/elbow",
-        std::bind(&Servo::set_elbow, this, std::placeholders::_1, std::placeholders::_2));
-    wrist_s_    = this->create_service<utils::srv::Int32>( "/robot/servo/wrist",
-        std::bind(&Servo::set_wrist, this, std::placeholders::_1, std::placeholders::_2));
-    elevator_s_ = this->create_service<utils::srv::Int32>( "/robot/servo/elevator",
-        std::bind(&Servo::set_elevator, this, std::placeholders::_1, std::placeholders::_2));
+    servo_s_  = this->create_service<robot_manipulator::srv::SetServo>( "/robot/servo/set",
+        std::bind(&Servo::set_servo, this, std::placeholders::_1, std::placeholders::_2));
 
     RCLCPP_INFO(this->get_logger(), "Servo action server ready");
 }
@@ -38,51 +28,28 @@ void Servo::slow_increment( rclcpp::Client<utils::srv::Int32>::SharedPtr & servo
         }else{
             ang = current_ang - (i * increment);
         }
-        srv->data = ang;
+        srv->data = ang + (-150);
         servo->async_send_request( srv );
         rate.sleep();
         RCLCPP_INFO(this->get_logger(), "Angle: %i", ang);
     }
-    srv->data = desired_ang;
+    srv->data = desired_ang + (-150);
     servo->async_send_request( srv );
     current_ang = desired_ang;
 }
 
-void Servo::set_gripper( const std::shared_ptr<utils::srv::Int32::Request> request,
-                               std::shared_ptr<utils::srv::Int32::Response> response) {
+void Servo::set_servo( const std::shared_ptr<robot_manipulator::srv::SetServo::Request> request,
+                             std::shared_ptr<robot_manipulator::srv::SetServo::Response> response ){
 
-    auto srv = std::make_shared<utils::srv::Int32::Request>();
-    srv->data = request->data;
-    gripper_c_->async_send_request( srv );
-    response->status = true;
-}
+    std::string servo = request->servo;
+    int angle = request->angle;
 
-void Servo::set_base( const std::shared_ptr<utils::srv::Int32::Request> request,
-                            std::shared_ptr<utils::srv::Int32::Response> response) {    
-    slow_increment( base_c_, request->data, base_ang, 2 );
-    response->status = true;
-}
+    if     ( servo == "elevator" ){ slow_increment( elevator_c_, angle, elevator_ang, 2 ); }
+    else if( servo == "gripper" ) { slow_increment( gripper_c_, angle, gripper_ang, 2 );   }
+    else if( servo == "elbow" )   { slow_increment( elbow_c_, angle, elbow_ang, 2 );       }
+    else if( servo == "wrist" )   { slow_increment( wrist_c_, angle, wrist_ang, 2 );       }
+    else if( servo == "base" )    { slow_increment( base_c_, angle, base_ang, 5 );         }
+    else if( servo == "arm" )     { slow_increment( arm_c_, angle, arm_ang, 8 );           }
 
-void Servo::set_arm( const std::shared_ptr<utils::srv::Int32::Request> request,
-                           std::shared_ptr<utils::srv::Int32::Response> response) {    
-    slow_increment( arm_c_, request->data, arm_ang, 2 );
-    response->status = true;
-}
-
-void Servo::set_elbow( const std::shared_ptr<utils::srv::Int32::Request> request,
-                           std::shared_ptr<utils::srv::Int32::Response> response) {    
-    slow_increment( elbow_c_, request->data, elbow_ang, 2 );
-    response->status = true;
-}
-
-void Servo::set_wrist( const std::shared_ptr<utils::srv::Int32::Request> request,
-                           std::shared_ptr<utils::srv::Int32::Response> response) {    
-    slow_increment( wrist_c_, request->data, wrist_ang, 2 );
-    response->status = true;
-}
-
-void Servo::set_elevator( const std::shared_ptr<utils::srv::Int32::Request> request,
-                           std::shared_ptr<utils::srv::Int32::Response> response) {    
-    slow_increment( elevator_c_, request->data, elevator_ang, 2 );
     response->status = true;
 }

@@ -43,14 +43,20 @@ typename rclcpp_action::ClientGoalHandle<ActionT>::WrappedResult Core::wait_for_
 }
 
 void Core::set_position( double x, double y, double th ){
-    RCLCPP_INFO(this->get_logger(), "New pose set to %f, %f and %f", x, y, th);
 
-    auto srv = std::make_shared<utils::srv::Pose::Request>();
-    srv->x = x;
-    srv->y = y;
-    srv->theta = th;
+    auto request = std::make_shared<utils::srv::Pose::Request>();
+    request->x = x;
+    request->y = y;
+    request->theta = th * ( M_PI / 180.0 );
 
-    set_position_c_->async_send_request( srv );
+    auto future = set_position_c_->async_send_request(request);
+
+    // Wait for the result
+    if (rclcpp::spin_until_future_complete(this->shared_from_this(), future) == rclcpp::FutureReturnCode::SUCCESS)
+         { RCLCPP_INFO(this->get_logger(), "New pose set to %f, %f and %f", x, y, th); }
+    else { RCLCPP_ERROR(this->get_logger(), "Failed to call service set_position"); }
+
+    delay(500);
 }
 
 void Core::position_driver( double x, double y, double th ){
@@ -89,6 +95,20 @@ void Core::oms_reset( double direction ){
     wait_for_action<OmsCommand>( oms_driver_c_, goal );
 }
 
+void Core::set_servo( std::string servo, int angle ){
+
+    auto request = std::make_shared<robot_manipulator::srv::SetServo::Request>();
+    request->servo = servo;
+    request->angle = angle;
+
+    auto future = set_servo_c_->async_send_request(request);
+
+    // Wait for the result
+    if (rclcpp::spin_until_future_complete(this->shared_from_this(), future) == rclcpp::FutureReturnCode::SUCCESS)
+         { RCLCPP_INFO (this->get_logger(), "Servo %s set to %i", servo.c_str(), angle); }
+    else { RCLCPP_ERROR(this->get_logger(), "Failed to call service set_servo"); }
+}
+
 void Core::linear_align( double dist, std::string direction ){
 
     SensorCommand::Goal goal;
@@ -97,7 +117,6 @@ void Core::linear_align( double dist, std::string direction ){
     goal.value = dist;
 
     auto wrapped_result = wait_for_action<SensorCommand>( sensor_c_, goal );
-    
 }
 
 void Core::start_button(){
@@ -125,8 +144,16 @@ double Core::get_sensor( std::string sensor ){
 
     auto wrapped_result = wait_for_action<SensorCommand>( sensor_c_, goal );
 
-    RCLCPP_INFO(this->get_logger(), "Get sensor %s: %f", sensor, wrapped_result.result->value);
+    RCLCPP_INFO(this->get_logger(), "Get sensor %s: %f", sensor.c_str(), wrapped_result.result->value);
 
     return wrapped_result.result->value;
 }
+
+double Core::SB() { return get_sensor( "laser_back" ) + sensor_offset_back; }
+double Core::SBL(){ return get_sensor( "laser_left" ) + sensor_offset_back_left; }
+double Core::SBR(){ return get_sensor( "laser_right" ) + sensor_offset_back_right; }
+double Core::SL() { return get_sensor( "ultrasonic_left" ) + sensor_offset_left; }
+double Core::SR() { return get_sensor( "ultrasonic_right" ) + sensor_offset_right; }
+double Core::SF() { return get_sensor( "sharp_right" ) + sensor_offset_front; }
+
 

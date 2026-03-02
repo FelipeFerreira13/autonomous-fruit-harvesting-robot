@@ -1,15 +1,24 @@
 #include "robot_core/utils/core.hpp"
 
 void Core::main_task(){
-    // position_driver( 50,  0, 0 );
-    // position_driver( 50, 50, 0 );
-    // oms_reset( -1 );
-    // oms_driver( 30 );
 
-    get_sensor("sharp_right");
+    delay(2000);
 
-    // start_button();
-    linear_align( 0.15, "front" );
-    // set_position( 100, 0, 90 );
+    set_servo( "arm", 300 );
+    set_servo( "base", 150 );
+
+    oms_reset( -1 );
+    oms_driver( 30 );
+
+    set_position( 1, 0, 90 );
+
+    linear_align( 0.30, "left" );
+    linear_align( 0.30, "back" );
+
+    SB();
+    SBL();
+
+    set_position( 1, 0, 90 );
+    position_driver( 1, 0.5, 90 );
 
 }

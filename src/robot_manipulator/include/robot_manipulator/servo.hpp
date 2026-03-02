@@ -8,6 +8,8 @@
 
 #include "utils/srv/int32.hpp"
 
+#include "robot_manipulator/srv/set_servo.hpp"
+
 class Servo: public rclcpp::Node
 {
     public:
@@ -22,27 +24,12 @@ class Servo: public rclcpp::Node
         rclcpp::Client<utils::srv::Int32>::SharedPtr wrist_c_;
         rclcpp::Client<utils::srv::Int32>::SharedPtr elevator_c_;
 
-        rclcpp::Service<utils::srv::Int32>::SharedPtr gripper_s_;
-        rclcpp::Service<utils::srv::Int32>::SharedPtr base_s_;
-        rclcpp::Service<utils::srv::Int32>::SharedPtr arm_s_;
-        rclcpp::Service<utils::srv::Int32>::SharedPtr elbow_s_;
-        rclcpp::Service<utils::srv::Int32>::SharedPtr wrist_s_;
-        rclcpp::Service<utils::srv::Int32>::SharedPtr elevator_s_;
+        rclcpp::Service<robot_manipulator::srv::SetServo>::SharedPtr servo_s_;
+
+        void set_servo( const std::shared_ptr<robot_manipulator::srv::SetServo::Request> request,
+                              std::shared_ptr<robot_manipulator::srv::SetServo::Response> response );
 
         void slow_increment( rclcpp::Client<utils::srv::Int32>::SharedPtr & servo, int desired_ang, int & current_ang, int increment );
-
-        void set_gripper( const std::shared_ptr<utils::srv::Int32::Request> request,
-                                std::shared_ptr<utils::srv::Int32::Response> response);     
-        void set_base( const std::shared_ptr<utils::srv::Int32::Request> request,
-                             std::shared_ptr<utils::srv::Int32::Response> response);
-        void set_arm( const std::shared_ptr<utils::srv::Int32::Request> request,
-                            std::shared_ptr<utils::srv::Int32::Response> response);
-        void set_elbow( const std::shared_ptr<utils::srv::Int32::Request> request,
-                              std::shared_ptr<utils::srv::Int32::Response> response);
-        void set_wrist( const std::shared_ptr<utils::srv::Int32::Request> request,
-                              std::shared_ptr<utils::srv::Int32::Response> response);
-        void set_elevator( const std::shared_ptr<utils::srv::Int32::Request> request,
-                                 std::shared_ptr<utils::srv::Int32::Response> response);
 
         std::mutex state_mutex; 
 
