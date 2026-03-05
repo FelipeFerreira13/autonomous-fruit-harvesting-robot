@@ -53,7 +53,7 @@ void Core::set_position( double x, double y, double th ){
 
     // Wait for the result
     if (rclcpp::spin_until_future_complete(this->shared_from_this(), future) == rclcpp::FutureReturnCode::SUCCESS)
-         { RCLCPP_INFO(this->get_logger(), "New pose set to %f, %f and %f", x, y, th); }
+         { RCLCPP_INFO (this->get_logger(), "New pose set to %f, %f and %f", x, y, th); }
     else { RCLCPP_ERROR(this->get_logger(), "Failed to call service set_position"); }
 
     delay(500);

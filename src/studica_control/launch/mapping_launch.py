@@ -32,6 +32,11 @@ def generate_launch_description():
         output='screen'
     )
 
+    # Launch Foxglove to monitor data
+    # foxglove_studio = ExecuteProcess(cmd=["foxglove-studio"])
+
+    # foxglove_bridge = ExecuteProcess(cmd=["ros2", "launch", "foxglove_bridge", "foxglove_bridge_launch.xml"])
+
     laser_tf = ExecuteProcess(
         cmd=[[
             'ros2 run tf2_ros static_transform_publisher --x 0.144 --y 0 --z 0 --qx 0 --qy 0 --qz 0.7071 --qw -0.7071 --frame-id base_link --child-frame-id laser_frame'
@@ -64,10 +69,12 @@ def generate_launch_description():
     )
 
     nodes = [
-        foxglove,
+        # foxglove_studio,
+        # foxglove,
+        # foxglove_bridge,
         manual_composition,
         base_tf,
-        # laser_tf,
+        laser_tf,
         lidar,
         slam,
         joy_node,

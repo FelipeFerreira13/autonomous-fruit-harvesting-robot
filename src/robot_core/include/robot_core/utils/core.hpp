@@ -58,6 +58,8 @@ class Core : public rclcpp::Node {
 
 
         void StartButtonCallback(const std_msgs::msg::Bool::SharedPtr msg){ 
+            
+            RCLCPP_INFO(this->get_logger(), "Start Button: %i", msg->data);
 
             if (msg->data){
                 std::lock_guard<std::mutex> lock(start_mutex_);

@@ -26,6 +26,7 @@ find_package(utils REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/GetData.srv"
   "srv/GetAngle.srv"
+  "srv/GetButton.srv"
   "srv/SensorDriver.srv"
   "action/SensorCommand.action"
   DEPENDENCIES

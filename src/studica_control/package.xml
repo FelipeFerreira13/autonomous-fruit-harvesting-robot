@@ -26,6 +26,8 @@
   <!-- Messages -->
   <depend>geometry_msgs</depend>
   <depend>nav_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
 
   <!-- TF -->
   <depend>tf2</depend>
@@ -37,6 +39,9 @@
   <depend>utils</depend>
 
   <depend>robot_control</depend>
+  <depend>robot_manipulator</depend>
+  <depend>robot_localization</depend>
+
 
   <export>
     <build_type>ament_cmake</build_type>

@@ -23,6 +23,9 @@ find_package(tf2_ros REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
 find_package(utils REQUIRED)
 find_package(robot_control REQUIRED)
+find_package(robot_manipulator REQUIRED)
+find_package(robot_localization REQUIRED)
+
 
 rosidl_generate_interfaces(${PROJECT_NAME} # <- SRV files (srv, msg, action)
   "msg/DutyCycleEncoderMsg.msg"
@@ -30,7 +33,11 @@ rosidl_generate_interfaces(${PROJECT_NAME} # <- SRV files (srv, msg, action)
   "msg/InitializeParams.msg"
   "srv/ControlImu.srv"
   "srv/SetData.srv"
+
+  DEPENDENCIES std_msgs
 )
+
+rosidl_get_typesupport_target(cpp_typesupport_target "${PROJECT_NAME}" "rosidl_typesupport_cpp")
 
 include_directories( # <- #include <"">
   include 
@@ -73,6 +80,8 @@ set(dependencies
   "tf2_geometry_msgs" 
   utils
   robot_control
+  robot_manipulator
+  robot_localization
 )
 
 add_library(cobra_component SHARED src/components/cobra_component.cpp)
@@ -102,6 +111,7 @@ rclcpp_components_register_nodes(omni_drive_odometry "studica_control::OmniOdome
 add_library(dio_component SHARED src/components/dio_component.cpp)
 ament_target_dependencies(dio_component ${dependencies})
 rclcpp_components_register_nodes(dio_component "studica_control::DIO")
+target_link_libraries(dio_component ${cpp_typesupport_target})
 
 add_library(encoder_component SHARED src/components/encoder_component.cpp)
 ament_target_dependencies(encoder_component ${dependencies})
@@ -164,8 +174,6 @@ install(TARGETS
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
 )
-
-rosidl_get_typesupport_target(cpp_typesupport_target "${PROJECT_NAME}" "rosidl_typesupport_cpp")
 
 add_executable(manual_composition src/manual_composition.cpp)
 target_link_libraries(manual_composition 
@@ -236,6 +244,8 @@ ament_export_libraries(
   titan_component
   ultrasonic_component
 )
+
+ament_export_dependencies(rosidl_default_runtime)
 ament_export_dependencies(${dependencies})
 
 set(CMAKE_INSTALL_RPATH "/usr/local/lib/studica_drivers")
