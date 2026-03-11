@@ -32,10 +32,14 @@ def generate_launch_description():
             executable='static_transform_publisher',
             name='lidar_tf',
             arguments=[
-                '0.20', '0.0', '0.15',      # x y z (meters)
-                '0.0', '0.0', '0.0',        # roll pitch yaw (radians)
-                'base_link',
-                'laser_frame'
+                '--x', '0.20',
+                '--y', '0.0',
+                '--z', '0.15',
+                '--roll', '0.0',
+                '--pitch', '0.0',
+                '--yaw', '-1.5708',
+                '--frame-id', 'base_link',
+                '--child-frame-id', 'laser_frame'
             ]
         )
     ])
