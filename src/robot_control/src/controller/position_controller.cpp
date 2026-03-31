@@ -2,8 +2,8 @@
 
 geometry_msgs::msg::Twist PositionController::PositionDriver( Pose2D current, Pose2D target ) {
 
-    // if     ( current.theta < 0   ){ current.theta += 360; }
-    // else if( current.theta > 360 ){ current.theta -= 360; }
+    if     ( current.theta < 0   ){ current.theta += 360; }
+    else if( current.theta > 360 ){ current.theta -= 360; }
             
     double desired_position[3] = {  target.x,  target.y,  target.theta };   // [cm], [cm], [degrees]
     double current_position[3] = { current.x, current.y, current.theta };   // [cm], [cm], [degrees]
