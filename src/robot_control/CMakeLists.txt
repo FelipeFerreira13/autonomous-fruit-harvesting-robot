@@ -191,6 +191,17 @@ target_link_libraries(main
   controller
   to_pose_server
 )
+# --------------------------------------------------
+# To Pose executable
+# --------------------------------------------------
+add_executable(to_pose src/to_pose.cpp)
+
+ament_target_dependencies(to_pose rclcpp)
+
+target_link_libraries(to_pose
+  to_pose_server
+)
+
 
 
 # --------------------------------------------------
@@ -220,7 +231,7 @@ install(
 
 # Install the executable separately
 install(
-  TARGETS main
+  TARGETS main to_pose
   RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
 
