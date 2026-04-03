@@ -11,10 +11,10 @@
 
 
   <!-- Create wheels -->
-  <xacro:wheel_macro name="rear_left_wheel"   parent="base_link" xyz="-${wheel_separation_x/2}  ${wheel_separation_y} 0" rpy="1.5708 0 0"/>
-  <xacro:wheel_macro name="rear_right_wheel"  parent="base_link" xyz="-${wheel_separation_x/2} -${wheel_separation_y} 0" rpy="1.5708 0 0"/>
-  <xacro:wheel_macro name="front_left_wheel"  parent="base_link" xyz=" ${wheel_separation_x/2}  ${wheel_separation_y} 0" rpy="1.5708 0 0"/>
-  <xacro:wheel_macro name="front_right_wheel" parent="base_link" xyz=" ${wheel_separation_x/2} -${wheel_separation_y} 0" rpy="1.5708 0 0"/>
+  <xacro:wheel_macro name="rear_left_wheel"   parent="base_link" xyz="-${wheel_separation_x/2}  ${wheel_separation_y} ${wheel_radius}" rpy="1.5708 0 0"/>
+  <xacro:wheel_macro name="rear_right_wheel"  parent="base_link" xyz="-${wheel_separation_x/2} -${wheel_separation_y} ${wheel_radius}" rpy="1.5708 0 0"/>
+  <xacro:wheel_macro name="front_left_wheel"  parent="base_link" xyz=" ${wheel_separation_x/2}  ${wheel_separation_y} ${wheel_radius}" rpy="1.5708 0 0"/>
+  <xacro:wheel_macro name="front_right_wheel" parent="base_link" xyz=" ${wheel_separation_x/2} -${wheel_separation_y} ${wheel_radius}" rpy="1.5708 0 0"/>
 
   <!-- Diff drive plugin -->
   <gazebo>
