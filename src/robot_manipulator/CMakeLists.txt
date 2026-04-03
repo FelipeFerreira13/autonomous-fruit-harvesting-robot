@@ -24,6 +24,7 @@ find_package(control_toolbox REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "action/OmsCommand.action"
   "srv/SetServo.srv"
+  "msg/GetServo.msg"
   DEPENDENCIES
 )
 

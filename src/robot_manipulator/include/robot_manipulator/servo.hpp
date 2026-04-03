@@ -8,6 +8,7 @@
 
 #include "utils/srv/int32.hpp"
 
+#include "robot_manipulator/msg/get_servo.hpp"
 #include "robot_manipulator/srv/set_servo.hpp"
 
 class Servo: public rclcpp::Node
@@ -17,6 +18,8 @@ class Servo: public rclcpp::Node
 
     private:
 
+        rclcpp::TimerBase::SharedPtr timer_;
+
         rclcpp::Client<utils::srv::Int32>::SharedPtr gripper_c_;
         rclcpp::Client<utils::srv::Int32>::SharedPtr base_c_;
         rclcpp::Client<utils::srv::Int32>::SharedPtr arm_c_;
@@ -24,7 +27,12 @@ class Servo: public rclcpp::Node
         rclcpp::Client<utils::srv::Int32>::SharedPtr wrist_c_;
         rclcpp::Client<utils::srv::Int32>::SharedPtr elevator_c_;
 
+        rclcpp::Publisher<robot_manipulator::msg::GetServo>::SharedPtr servo_state_pub_;
+
         rclcpp::Service<robot_manipulator::srv::SetServo>::SharedPtr servo_s_;
+
+        double to_rad( double ang );
+        void UpdateStates();
 
         void set_servo( const std::shared_ptr<robot_manipulator::srv::SetServo::Request> request,
                               std::shared_ptr<robot_manipulator::srv::SetServo::Response> response );

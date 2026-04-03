@@ -9,8 +9,14 @@ Servo::Servo() : Node("servo_node") {
     wrist_c_    = this->create_client<utils::srv::Int32>( "/servo/wrist/set_servo_angle"   );
     elevator_c_ = this->create_client<utils::srv::Int32>( "/servo/elevator/set_servo_angle");
 
+    servo_state_pub_ = this->create_publisher<robot_manipulator::msg::GetServo>( "/robot/servo/state", 10);
+
     servo_s_  = this->create_service<robot_manipulator::srv::SetServo>( "/robot/servo/set",
         std::bind(&Servo::set_servo, this, std::placeholders::_1, std::placeholders::_2));
+
+    timer_ = this->create_wall_timer( 
+        std::chrono::milliseconds(100), 
+        std::bind(&Servo::UpdateStates, this));
 
     RCLCPP_INFO(this->get_logger(), "Servo action server ready");
 }
@@ -52,4 +58,32 @@ void Servo::set_servo( const std::shared_ptr<robot_manipulator::srv::SetServo::R
     else if( servo == "arm" )     { slow_increment( arm_c_, angle, arm_ang, 8 );           }
 
     response->status = true;
+}
+
+void Servo::UpdateStates(){
+    robot_manipulator::msg::GetServo msg;
+
+    msg.servo = {
+        "elevator",
+        "gripper",
+        "elbow",
+        "wrist",
+        "base",
+        "arm",
+    };
+
+    msg.angle = {
+        to_rad(elevator_ang),
+        to_rad(gripper_ang),
+        to_rad(elbow_ang),
+        to_rad(wrist_ang),
+        to_rad(base_ang),
+        to_rad(arm_ang)
+    };
+
+    servo_state_pub_->publish( msg );
+}
+
+double Servo::to_rad( double ang ){
+    return ( ( ang / 360 ) * M_PI ) - M_PI;
 }
