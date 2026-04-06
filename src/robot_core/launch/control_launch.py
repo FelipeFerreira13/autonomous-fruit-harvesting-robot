@@ -1,14 +1,15 @@
 from launch import LaunchDescription
 from launch_ros.actions import Node
 from ament_index_python.packages import get_package_share_directory
+from launch.actions import IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
 import os
 
 
 def generate_launch_description():
 
     pkg_share = get_package_share_directory('robot_core')
-    params_file = os.path.join(pkg_share, 'config', 'params.yaml')
-
+    description_pkg = get_package_share_directory('robot_description')
 
     control = Node(
         package='robot_control',
@@ -38,5 +39,11 @@ def generate_launch_description():
         output='screen'
     )
 
-    node = [ control, manipulator, localization ]
+    robot_description_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(description_pkg, 'launch', 'robot_description.launch.py')
+        )
+    )
+
+    node = [ control, manipulator, localization, robot_description_launch ]
     return LaunchDescription( node )
