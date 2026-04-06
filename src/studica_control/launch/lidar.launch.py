@@ -27,19 +27,19 @@ def generate_launch_description():
             parameters=[LaunchConfiguration('params_file')]
         ),
 
-        Node(
-            package='tf2_ros',
-            executable='static_transform_publisher',
-            name='lidar_tf',
-            arguments=[
-                '--x', '0.20',
-                '--y', '0.0',
-                '--z', '0.15',
-                '--roll', '0.0',
-                '--pitch', '0.0',
-                '--yaw', '-1.5708',
-                '--frame-id', 'base_link',
-                '--child-frame-id', 'laser_frame'
-            ]
-        )
+        # Node(
+        #     package='tf2_ros',
+        #     executable='static_transform_publisher',
+        #     name='lidar_tf',
+        #     arguments=[
+        #         '--x', '0.20',
+        #         '--y', '0.0',
+        #         '--z', '0.15',
+        #         '--roll', '0.0',
+        #         '--pitch', '0.0',
+        #         '--yaw', '-1.5708',
+        #         '--frame-id', 'base_link',
+        #         '--child-frame-id', 'laser_frame'
+        #     ]
+        # )
     ])
