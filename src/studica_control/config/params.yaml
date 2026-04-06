@@ -84,11 +84,11 @@ control_server:
       enabled: true
       sensors: ["limit_high", "limit_low", "stop", "start"]
       limit_high:
-        pin: 9
+        pin: 8
         type: "input" # "input" or "output"
         topic: "robot/sensor/limit_switch/high/raw"
       limit_low:
-        pin: 8
+        pin: 9
         type: "input" # "input" or "output"
         topic: "robot/sensor/limit_switch/low/raw"
       stop:
@@ -163,27 +163,27 @@ control_server:
       enabled: true
       sensors: ["servo_gripper", "servo_base", "servo_arm", "servo_elbow", "servo_wrist", "servo_elevator"]
       servo_gripper:
-        port: 12
+        port: 16
         type: "standard" # "standard", "continuous", or "linear"
         topic: "/servo/gripper"
       servo_base:
-        port: 14
+        port: 17
         type: "standard" 
         topic: "/servo/base"
       servo_arm:
-        port: 13
+        port: 18
         type: "standard" 
         topic: "/servo/arm"
       servo_elbow:
-        port: 15
+        port: 19
         type: "standard" 
         topic: "/servo/elbow"
       servo_wrist:
-        port: 16
+        port: 20
         type: "standard" 
         topic: "/servo/wrist"
       servo_elevator:
-        port: 17
+        port: 21
         type: "continuous" 
         topic: "/servo/elevator"
 
