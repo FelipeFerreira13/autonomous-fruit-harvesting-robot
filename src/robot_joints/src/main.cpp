@@ -1,6 +1,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
 #include "std_msgs/msg/float64.hpp"
+#include "std_msgs/msg/float32.hpp"
 
 #include "robot_manipulator/msg/get_servo.hpp"
 
@@ -14,6 +15,9 @@ public:
 
         servo_sub_ = this->create_subscription<robot_manipulator::msg::GetServo>( "/robot/servo/state", 10,
             std::bind(&JointStateManager::servoCallback, this, std::placeholders::_1));
+
+        height_sub_ = this->create_subscription<std_msgs::msg::Float32>( "/robot/manipulator/height", 10,
+            std::bind(&JointStateManager::heightCallback, this, std::placeholders::_1));
 
         left_wheel_sub_ = this->create_subscription<std_msgs::msg::Float64>( "/left_wheel_angle", 10,
             std::bind(&JointStateManager::leftWheelCallback, this, std::placeholders::_1));
@@ -44,6 +48,11 @@ private:
         // elev_joint_ = servo_map["elevator"];
 
         RCLCPP_INFO(this->get_logger(), "tower: %f, arm: %f", tower_joint_, arm_joint_);
+    }
+
+    void heightCallback(const std_msgs::msg::Float32::SharedPtr msg)
+    {
+        elev_joint_ = msg->data;
     }
 
     void leftWheelCallback(const std_msgs::msg::Float64::SharedPtr msg)
@@ -96,6 +105,7 @@ private:
     rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr joint_pub_;
 
     rclcpp::Subscription<robot_manipulator::msg::GetServo>::SharedPtr servo_sub_;
+    rclcpp::Subscription<std_msgs::msg::Float32>::SharedPtr height_sub_;
     rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr left_wheel_sub_;
     rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr right_wheel_sub_;
 

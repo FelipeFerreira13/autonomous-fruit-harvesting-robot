@@ -75,6 +75,8 @@ class Oms: public rclcpp::Node
         rclcpp::Service<utils::srv::Float32>::SharedPtr oms_driver_srv_;
         rclcpp::Service<utils::srv::Float32>::SharedPtr reset_srv_;
 
+        rclcpp::Publisher<std_msgs::msg::Float32>::SharedPtr height_pub_;
+
         rclcpp::Subscription<std_msgs::msg::Float32MultiArray>::SharedPtr enc_sub_;
         rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr limit_high_sub_;
         rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr limit_low_sub_;
@@ -99,7 +101,7 @@ class Oms: public rclcpp::Node
         double max_speed = 8;       // [cm/s]
         double gear_ratio = 1.0/2.0;
 
-        int e_ = 2;
+        int e_ = 0;
         int elevator_encoder = 0;
 
         double ticks_per_rotation_ = 1464;

@@ -2,6 +2,8 @@
 
 Oms::Oms() : Node("oms_node") {
 
+    height_pub_ = this->create_publisher<std_msgs::msg::Float32>( "/robot/manipulator/height", 10);
+
     action_server_ = rclcpp_action::create_server<OmsCommand>( this, "robot/oms/control",
         std::bind(&Oms::handle_goal, this, std::placeholders::_1, std::placeholders::_2),
         std::bind(&Oms::handle_cancel, this, std::placeholders::_1),
@@ -161,6 +163,11 @@ void Oms::oms_drive( const std::shared_ptr<GoalHandleOms> goal_handle,
 
         feedback->current_height = height;
         goal_handle->publish_feedback(feedback);
+
+        std_msgs::msg::Float32 h_msg;
+        h_msg.data = height;
+
+        height_pub_->publish( h_msg );
 
         if( elapsed_time > 10 ){ break; }
 
