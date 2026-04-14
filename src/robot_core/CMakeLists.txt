@@ -10,6 +10,7 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_action REQUIRED)
 find_package(std_msgs REQUIRED)
+find_package(nav2_msgs REQUIRED)
 find_package(utils REQUIRED)
 find_package(robot_control REQUIRED)
 find_package(robot_manipulator REQUIRED)
@@ -31,6 +32,7 @@ target_include_directories(definition
 ament_target_dependencies(definition 
   rclcpp
   std_msgs
+  nav2_msgs
   utils
   robot_control
   robot_manipulator
@@ -51,6 +53,7 @@ target_include_directories(procedures
 ament_target_dependencies(procedures 
   rclcpp
   std_msgs
+  nav2_msgs
   utils
   robot_control
   robot_manipulator
@@ -71,6 +74,7 @@ target_include_directories(main_task
 ament_target_dependencies(main_task 
   rclcpp
   std_msgs
+  nav2_msgs
   utils
   robot_control
   robot_manipulator
@@ -132,6 +136,7 @@ ament_export_dependencies(
   rclcpp_action
   std_msgs
   std_srvs
+  nav2_msgs
   utils
   robot_control
   robot_manipulator

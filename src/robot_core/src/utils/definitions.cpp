@@ -72,6 +72,23 @@ void Core::position_driver( double x, double y, double th ){
 
 }
 
+void Core::navigate_to_pose( double x, double y, double th ){
+
+    NavigateToPose::Goal goal_msg;
+
+    goal_msg.pose.header.frame_id = "map";
+    goal_msg.pose.header.stamp = this->now();
+
+    goal_msg.pose.pose.position.x = x;
+    goal_msg.pose.pose.position.y = y;
+    goal_msg.pose.pose.position.z = 0.0;
+
+    goal_msg.pose.pose.orientation.z = sin((th * ( M_PI / 180.0 ) ) / 2.0);
+    goal_msg.pose.pose.orientation.w = cos((th * ( M_PI / 180.0 ) ) / 2.0);
+
+    wait_for_action<NavigateToPose>( nav2_goal_c_, goal_msg );
+}
+
 void Core::oms_driver( double height ){
 
     RCLCPP_INFO(this->get_logger(), "New OMS Height set to %f", height);

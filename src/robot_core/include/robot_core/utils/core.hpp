@@ -11,6 +11,8 @@
 
 #include <std_msgs/msg/bool.hpp>
 
+#include "nav2_msgs/action/navigate_to_pose.hpp"
+
 #include "robot_control/controller/to_pose_server.hpp"
 #include "robot_control/action/to_pose.hpp"
 
@@ -23,6 +25,8 @@
 
 #include "utils/srv/pose.hpp"
 
+
+using NavigateToPose = nav2_msgs::action::NavigateToPose;
 
 using ToPose = robot_control::action::ToPose;
 using OmsCommand = robot_manipulator::action::OmsCommand;
@@ -50,10 +54,12 @@ class Core : public rclcpp::Node {
         rclcpp_action::Client<ToPose>::SharedPtr to_pose_c_;
         rclcpp_action::Client<OmsCommand>::SharedPtr oms_driver_c_;
         rclcpp_action::Client<SensorCommand>::SharedPtr sensor_c_;
+        rclcpp_action::Client<NavigateToPose>::SharedPtr nav2_goal_c_;
         rclcpp::Client<robot_localization::srv::SensorDriver>::SharedPtr linear_align_c_;
         rclcpp::Client<robot_localization::srv::GetData>::SharedPtr get_sensor_c_;
         rclcpp::Client<utils::srv::Pose>::SharedPtr set_position_c_;
         rclcpp::Client<robot_manipulator::srv::SetServo>::SharedPtr set_servo_c_;
+
 
 
 
@@ -73,6 +79,7 @@ class Core : public rclcpp::Node {
 
         void delay( int time ){ std::this_thread::sleep_for( std::chrono::milliseconds(time) ); }
         void position_driver( double x, double y, double th );
+        void navigate_to_pose( double x, double y, double th );
         void oms_driver( double height );
         void oms_reset( double direction );
         void linear_align( double dist, std::string direction );

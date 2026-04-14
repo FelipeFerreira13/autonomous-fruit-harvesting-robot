@@ -2,13 +2,13 @@
 
 Core::Core(const std::string execute) : Node("core_node"), execute_(execute) {
 
-    start_sub_ = this->create_subscription<std_msgs::msg::Bool>("robot/button/start/raw", 10, 
-        std::bind(&Core::StartButtonCallback, this, std::placeholders::_1));
+    // start_sub_ = this->create_subscription<std_msgs::msg::Bool>("robot/button/start/raw", 10, 
+    //     std::bind(&Core::StartButtonCallback, this, std::placeholders::_1));
     
     to_pose_c_    = rclcpp_action::create_client<ToPose>    (this, "/to_pose"          );
     oms_driver_c_ = rclcpp_action::create_client<OmsCommand>(this, "/robot/oms/control");
     sensor_c_     = rclcpp_action::create_client<SensorCommand>(this, "/robot/sensor/control");
-
+    nav2_goal_c_  = rclcpp_action::create_client<NavigateToPose>(this, "/navigate_to_pose");
 
     linear_align_c_ = this->create_client<robot_localization::srv::SensorDriver>("robot/sensor/sensor_driver");
     get_sensor_c_   = this->create_client<robot_localization::srv::GetData>("robot/sensor/filtered/distance");
