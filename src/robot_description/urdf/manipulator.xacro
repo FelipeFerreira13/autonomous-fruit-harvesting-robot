@@ -57,7 +57,7 @@
           </geometry>
         </visual>
         <collision>
-          <origin xyz="0 0 0}" rpy="0 0 0"/>
+          <origin xyz="0 0 0" rpy="0 0 0"/>
           <geometry>
             <box size="${elev_base} ${elev_base} ${elev_height}"/>
           </geometry>
@@ -85,22 +85,22 @@
 
     <link name="arm_link">
         <visual>
-            <origin xyz="${arm_height/2} 0 0" rpy="0 0 0"/>
-            <geometry>
+          <origin xyz="${arm_height/2} 0 0" rpy="0 0 0"/>
+          <geometry>
             <box size="${arm_height} ${arm_base} ${arm_base}"/>
-            </geometry>
+          </geometry>
         </visual>
         <collision>
-            <origin xyz="${arm_height/2} 0 0}" rpy="0 0 0"/>
-            <geometry>
+          <origin xyz="${arm_height/2} 0 0" rpy="0 0 0"/>
+          <geometry>
             <box size="${arm_height} ${arm_base} ${arm_base}"/>
-            </geometry>
+          </geometry>
         </collision>
         <inertial>
-            <mass value="0.2"/>
-            <inertia ixx="0.001" ixy="0" ixz="0"
-                    iyy="0.001" iyz="0"
-                    izz="0.001"/>
+          <mass value="0.2"/>
+          <inertia ixx="0.001" ixy="0" ixz="0"
+                  iyy="0.001" iyz="0"
+                  izz="0.001"/>
         </inertial>
     </link>
     
