@@ -10,6 +10,7 @@ class JointStateManager : public rclcpp::Node
 public:
     JointStateManager() : Node("joint_state_manager")
     {
+
         joint_pub_ = this->create_publisher<sensor_msgs::msg::JointState>( "/joint_states", 10);
 
 
@@ -44,10 +45,10 @@ private:
         }
 
         tower_joint_ = servo_map["base"];
-        arm_joint_ = servo_map["arm"];
+        arm_joint_ = servo_map["arm"] * ( 0.1 / M_PI ) + 0.1;     /* Rad to m */
         // elev_joint_ = servo_map["elevator"];
 
-        RCLCPP_INFO(this->get_logger(), "tower: %f, arm: %f", tower_joint_, arm_joint_);
+        // RCLCPP_INFO(this->get_logger(), "tower: %f, arm: %f", tower_joint_, arm_joint_);
     }
 
     void heightCallback(const std_msgs::msg::Float32::SharedPtr msg)
@@ -76,6 +77,9 @@ private:
             "front_right_wheel_joint",
             "rear_left_wheel_joint",
             "rear_right_wheel_joint",
+            "left_wheel_joint", 
+            "right_wheel_joint",
+            "back_wheel_joint", 
             "tower_joint",
             "elev_joint",
             "arm_joint"
@@ -86,6 +90,9 @@ private:
             front_right_wheel_joint_,
             rear_left_wheel_joint_,
             rear_right_wheel_joint_,
+            left_wheel_, 
+            right_wheel_,
+            back_wheel_, 
             tower_joint_,
             elev_joint_,
             arm_joint_
@@ -98,8 +105,11 @@ private:
     double front_right_wheel_joint_ = 0.0;
     double rear_left_wheel_joint_ = 0.0;
     double rear_right_wheel_joint_ = 0.0;
+    double left_wheel_  = 0.0;
+    double right_wheel_ = 0.0;
+    double back_wheel_  = 0.0;
     double tower_joint_ = 0.0;
-    double elev_joint_ = 0.0;
+    double elev_joint_ = 0.35;
     double arm_joint_ = 0.0;
 
     rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr joint_pub_;
@@ -114,6 +124,7 @@ private:
 
 int main(int argc, char **argv)
 {
+
     rclcpp::init(argc, argv);
     rclcpp::spin(std::make_shared<JointStateManager>());
     rclcpp::shutdown();
