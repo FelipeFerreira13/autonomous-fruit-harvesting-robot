@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="constants">
+
+  <xacro:property name="chassis_length" value="0.288"/>
+  <xacro:property name="chassis_width" value="0.048"/>
+  <xacro:property name="chassis_height" value="0.048"/>
+
+  <xacro:property name="dist_from_base_link" value="${(chassis_length / 2) * tan( ( 30 * (3.14 / 180) ) ) + (chassis_width/2)}"/>
+
+  <xacro:property name="wheel_separation" value="${(chassis_length / 2) / cos( 30 * (3.14 / 180) ) + 0.05 }"/> 
+
+</robot>

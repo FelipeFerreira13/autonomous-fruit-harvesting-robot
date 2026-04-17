@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="chassis_part">
+
+  <xacro:include filename="constants.xacro"/>
+  <xacro:include filename="$(find robot_description)/urdf/constants.xacro"/>
+ 
+  <!-- Main body -->
+  <link name="chassis_main">
+    <visual>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+      <material name="blue">
+        <color rgba="0 0 1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Left front -->
+  <link name="chassis_left">
+    <visual>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+      <material name="blue">
+        <color rgba="0 0 1 1"/>
+      </material>
+    </visual>
+  </link>
+
+  <!-- Right front -->
+  <link name="chassis_right">
+    <visual>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+      <material name="blue">
+        <color rgba="0 0 1 1"/>
+      </material>
+    </visual>
+  </link>
+
+
+  <!-- Main joint -->
+  <joint name="chassis_main_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="chassis_main"/>
+    <origin xyz="${ dist_from_base_link } 0 ${wheel_radius + chassis_height/2}" rpy="0 0 1.5708"/>
+  </joint>
+
+  <!-- Left side -->
+  <joint name="chassis_left_joint" type="fixed">
+    <parent link="base_link"/>     
+    <child link="chassis_left"/>
+    <origin xyz="${ cos( 120 * (3.14 / 180) ) * dist_from_base_link } ${ sin( 120 * (3.14 / 180) ) * dist_from_base_link } ${wheel_radius + chassis_height/2}" 
+    rpy="0 0 0.524"/>
+  </joint>
+
+  <!-- Right side -->
+  <joint name="chassis_right_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="chassis_right"/>
+    <origin xyz="${ cos( -120 * (3.14 / 180) ) * dist_from_base_link } ${ -sin( 120 * (3.14 / 180) ) * dist_from_base_link } ${wheel_radius + chassis_height/2}" 
+    rpy="0 0 -0.524"/>  
+  </joint>
+
+</robot>

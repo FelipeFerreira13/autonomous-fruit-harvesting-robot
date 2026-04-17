@@ -3,12 +3,19 @@
 
   <!-- Include constants and parts -->
   <xacro:include filename="constants.xacro"/>
-  <xacro:include filename="base_link.xacro"/>
   <xacro:include filename="chassis.xacro"/>
-  <xacro:include filename="wheel.xacro"/>
-  <xacro:include filename="laser.xacro"/>
-  <xacro:include filename="manipulator.xacro"/>
+  <xacro:include filename="$(find robot_description)/urdf/manipulator.xacro"/>
+  <xacro:include filename="$(find robot_description)/urdf/constants.xacro"/>
+  <xacro:include filename="$(find robot_description)/urdf/base_link.xacro"/>
+  <xacro:include filename="$(find robot_description)/urdf/wheel.xacro"/>
+  <xacro:include filename="$(find robot_description)/urdf/laser.xacro"/>
 
+
+  <!-- Set Manipulator -->
+  <xacro:manipulator_part xyz="0 0 0 " rpy="0 0 0" axis="0 0 1"/>
+
+  <!-- Set Laser -->
+  <xacro:laser_part parent_link="base_link" joint_name="front_laser_joint" xyz="0.15 0 ${chassis_height + (laser_length/2) + wheel_radius}" rpy="0 0 1.5708"/>
 
   <!-- Create wheels -->
   <xacro:wheel_macro name="rear_left_wheel"   parent="base_link" xyz="-${wheel_separation_x/2}  ${wheel_separation_y} ${wheel_radius}" rpy="1.5708 0 0"/>
