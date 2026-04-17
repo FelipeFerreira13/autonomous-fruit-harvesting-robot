@@ -101,12 +101,12 @@ class Sensor : public rclcpp::Node
         /* Ultrasonic */
         double us_right_dist = 0;
         double us_left_dist  = 0;
-        const double baseline_distance = 0.24;
+        double baseline_distance = 0.0;
 
         /* Lidar */
         int left_ang  = 180;
         int right_ang = 5;
-        int front_ang = 90;
+        int front_ang = 93;
 
         double left_scan;
         double right_scan;
@@ -126,12 +126,14 @@ void Sensor::odom_callback(const nav_msgs::msg::Odometry::SharedPtr msg){
   robot_position.x     = msg->pose.pose.position.x;
   robot_position.y     = msg->pose.pose.position.y;
   robot_position.theta = tf2::getYaw(msg->pose.pose.orientation) * ( 180.0 / M_PI );
+  if     ( robot_position.theta < 0   ){ robot_position.theta += 360; }
+  else if( robot_position.theta > 360 ){ robot_position.theta -= 360; }
 }
 
 void Sensor::scanCallback( const sensor_msgs::msg::LaserScan::SharedPtr msg ){
 
     double ang_diff = (msg->angle_max - msg->angle_min);
-    double n_ang    = ang_diff / msg->angle_increment;   
+    double n_ang    = (2 * M_PI) / msg->angle_increment;   
 
     int i_left  = left_ang  * ( n_ang / 360.0 );
     int i_right = right_ang * ( n_ang / 360.0 );
@@ -148,15 +150,17 @@ void Sensor::scanCallback( const sensor_msgs::msg::LaserScan::SharedPtr msg ){
 void Sensor::PrintScan(){
 
     double ang_diff = (last_scan.angle_max - last_scan.angle_min);
-    double n_ang    = ang_diff / last_scan.angle_increment;   
+    double n_ang    = (2 * M_PI) / last_scan.angle_increment;   
 
     RCLCPP_INFO(this->get_logger(), "angle_max: %f.2, angle_min: %f.2, angle_increment: %f.2", last_scan.angle_max ,last_scan.angle_min, last_scan.angle_increment);
 
-
-    for( int i = 0; i < 360; i++ ){
-        int angle  = i * ( n_ang / 360.0 );
-        RCLCPP_INFO(this->get_logger(), "Scan %i: %f.2 Scan %i: %f.2", i, last_scan.ranges[i], angle, last_scan.ranges[angle]);
+    if( ang_diff >= 1 ){
+        for( int i = 0; i < 360; i++ ){
+            int angle  = i * ( n_ang / 360.0 );
+            RCLCPP_INFO(this->get_logger(), "Scan %i: %f.2 Scan %i: %f.2", i, last_scan.ranges[i], angle, last_scan.ranges[angle]);
+        }
     }
+
 }
 
 double Sensor::scan_range( double value, double range ){
