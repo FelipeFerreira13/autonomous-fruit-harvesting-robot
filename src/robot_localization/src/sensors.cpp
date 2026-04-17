@@ -1,6 +1,16 @@
 #include "robot_localization/sensors.hpp"
 
-Sensor::Sensor() : Node("sensor_node") {
+Sensor::Sensor() : Node("sensor_server") {
+
+    this->declare_parameter<float> ("sensor.baseline_distance", 0);
+    this->declare_parameter<int> ("sensor.left_ang",  0);
+    this->declare_parameter<int> ("sensor.right_ang", 0);
+    this->declare_parameter<int> ("sensor.front_ang", 0);
+
+    baseline_distance = this->get_parameter("sensor.baseline_distance" ).as_double();
+    left_ang  = this->get_parameter("sensor.left_ang"  ).as_int();
+    right_ang = this->get_parameter("sensor.right_ang" ).as_int();
+    front_ang = this->get_parameter("sensor.front_ang" ).as_int();
 
     right_sharp_sub_ = this->create_subscription<sensor_msgs::msg::Range>("robot/sensor/sharp/right/raw", 10, 
         std::bind(&Sensor::right_sharpCallback, this, std::placeholders::_1));
@@ -65,6 +75,8 @@ void Sensor::execute(const std::shared_ptr<GoalHandleSensor> goal_handle){
 }
 
 void Sensor::get_sensor( const std::shared_ptr<GoalHandleSensor> goal_handle, std::shared_ptr<SensorCommand::Result> result){
+
+    // PrintScan();
 
     auto feedback = std::make_shared<SensorCommand::Feedback>();
 
@@ -145,14 +157,14 @@ void Sensor::linear_align( const std::shared_ptr<GoalHandleSensor> goal_handle, 
     rclcpp::Rate rate(20);
     while( count < 5 ){
 
-        if     ( direction.compare( "front"  ) == 0 ){ sensor_dist = sharp_right_dist; }
+        if     ( direction.compare( "front"  ) == 0 ){ sensor_dist = front_scan; }
         else if( direction.compare( "right"  ) == 0 ){ sensor_dist = right_scan; }
         else if( direction.compare( "left"   ) == 0 ){ sensor_dist = left_scan;  }
-        else if( direction.compare( "back"   ) == 0 ){ sensor_dist = front_scan; }
+        else if( direction.compare( "back"   ) == 0 ){ sensor_dist = sharp_right_dist; }
 
 
         double linear_dist_offset = 0.075; // [m]
-        double max_linear_speed   = 0.20;  // [m/s]
+        double max_linear_speed   = 0.10;  // [m/s]
         double min_linear_speed   = 0.05;  // [m/s]
         float linear_tolerance    = 0.02;  // [m]
 
@@ -210,10 +222,9 @@ void Sensor::linear_align( const std::shared_ptr<GoalHandleSensor> goal_handle, 
 
         cmd_vel_publisher_->publish(cmd);
 
-        RCLCPP_INFO(this->get_logger(), "theta: %f", robot_position.theta);
-
-        // RCLCPP_INFO(this->get_logger(), "sensor_dist: %f dist: %f", sensor_dist, dist);
-        RCLCPP_INFO(this->get_logger(), "vx: %f vy: %f vth: %f", cmd.linear.x, cmd.linear.y, cmd.angular.z);
+        // RCLCPP_INFO(this->get_logger(), "theta: %f", robot_position.theta);
+        // RCLCPP_INFO(this->get_logger(), "sensor_dist: %f dist: %f, theta: %f", sensor_dist, dist, robot_position.theta);
+        // RCLCPP_INFO(this->get_logger(), "vx: %f vy: %f vth: %f", cmd.linear.x, cmd.linear.y, cmd.angular.z);
 
         if( std::abs((dist - sensor_dist)) < linear_tolerance && desired_vth == 0 )
             { count++; }
