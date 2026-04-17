@@ -1,6 +1,24 @@
 #include "robot_manipulator/oms.hpp"
 
-Oms::Oms() : Node("oms_node") {
+Oms::Oms() : Node("manipulator_server") {
+
+    this->declare_parameter<int>   ("manipulator.elevator",        0);
+    this->declare_parameter<float> ("manipulator.low_height",      0);
+    this->declare_parameter<float> ("manipulator.high_height",     0);
+    this->declare_parameter<float> ("manipulator.tolerance",       0);
+    this->declare_parameter<float> ("manipulator.pinionRadius",    0);
+    this->declare_parameter<float> ("manipulator.max_speed",       0);
+    this->declare_parameter<float> ("manipulator.gear_ratio",      0);
+    this->declare_parameter<float> ("manipulator.max_motor_speed", 0);
+
+    e_              = this->get_parameter("manipulator.elevator"        ).as_int();
+    low_height      = this->get_parameter("manipulator.low_height"      ).as_double();
+    high_height     = this->get_parameter("manipulator.high_height"     ).as_double();
+    tolerance       = this->get_parameter("manipulator.tolerance"       ).as_double();
+    pinionRadius    = this->get_parameter("manipulator.pinionRadius"    ).as_double();
+    max_speed       = this->get_parameter("manipulator.max_speed"       ).as_double();
+    gear_ratio      = this->get_parameter("manipulator.gear_ratio"      ).as_double();
+    max_motor_speed = this->get_parameter("manipulator.max_motor_speed" ).as_double();
 
     height_pub_ = this->create_publisher<std_msgs::msg::Float32>( "/robot/manipulator/height", 10);
 
@@ -155,7 +173,7 @@ void Oms::oms_drive( const std::shared_ptr<GoalHandleOms> goal_handle,
             RCLCPP_INFO(this->get_logger(), "height %f d_s %f c_s %f pid_s %f", height, desired_speed, elevatorVelocity, pid_speed);
 
             speed->motor = e_;
-            speed->speed = pid_speed / max_motor_speed_;
+            speed->speed = pid_speed / max_motor_speed;
             speed_client_->async_send_request( speed );
         }
         
