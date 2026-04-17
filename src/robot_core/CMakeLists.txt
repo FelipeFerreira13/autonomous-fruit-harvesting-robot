@@ -125,7 +125,7 @@ install(
 )
 
 install(
-  DIRECTORY launch maps rviz
+  DIRECTORY launch maps rviz config
   DESTINATION share/${PROJECT_NAME}
 )
 

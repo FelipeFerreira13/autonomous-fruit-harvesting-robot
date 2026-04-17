@@ -2,12 +2,26 @@
 
 Core::Core(const std::string execute) : Node("core_node"), execute_(execute) {
 
+    this->declare_parameter<float> ("sensor.sensor_offset_back", 0);
+    this->declare_parameter<float> ("sensor.sensor_offset_back_right", 0);
+    this->declare_parameter<float> ("sensor.sensor_offset_back_left", 0);
+    this->declare_parameter<float> ("sensor.sensor_offset_front", 0);
+    this->declare_parameter<float> ("sensor.sensor_offset_left", 0);
+    this->declare_parameter<float> ("sensor.sensor_offset_right", 0);
+
+    sensor_offset_back = this->get_parameter("sensor.sensor_offset_back" ).as_double();
+    sensor_offset_back_right = this->get_parameter("sensor.sensor_offset_back_right" ).as_double();
+    sensor_offset_back_left = this->get_parameter("sensor.sensor_offset_back_left" ).as_double();
+    sensor_offset_front = this->get_parameter("sensor.sensor_offset_front" ).as_double();
+    sensor_offset_left = this->get_parameter("sensor.sensor_offset_left" ).as_double();
+    sensor_offset_right = this->get_parameter("sensor.sensor_offset_right" ).as_double();
+
     // start_sub_ = this->create_subscription<std_msgs::msg::Bool>("robot/button/start/raw", 10, 
     //     std::bind(&Core::StartButtonCallback, this, std::placeholders::_1));
     
-    to_pose_c_    = rclcpp_action::create_client<ToPose>    (this, "/to_pose"          );
-    oms_driver_c_ = rclcpp_action::create_client<OmsCommand>(this, "/robot/oms/control");
-    sensor_c_     = rclcpp_action::create_client<SensorCommand>(this, "/robot/sensor/control");
+    to_pose_c_    = rclcpp_action::create_client<ToPose>        (this, "/to_pose"          );
+    oms_driver_c_ = rclcpp_action::create_client<OmsCommand>    (this, "/robot/oms/control");
+    sensor_c_     = rclcpp_action::create_client<SensorCommand> (this, "/robot/sensor/control");
     nav2_goal_c_  = rclcpp_action::create_client<NavigateToPose>(this, "/navigate_to_pose");
 
     linear_align_c_ = this->create_client<robot_localization::srv::SensorDriver>("robot/sensor/sensor_driver");
