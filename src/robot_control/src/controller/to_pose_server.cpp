@@ -2,6 +2,23 @@
 
 ToPoseActionServer::ToPoseActionServer() : Node("to_pose_server")
 {
+
+  this->declare_parameter<float>("drive.linear_tolerance",      0);
+  this->declare_parameter<float>("drive.angular_tolerance",     0);
+  this->declare_parameter<float>("drive.linear_slowdown_dist",  0);
+  this->declare_parameter<float>("drive.max_linear_speed",      0);
+  this->declare_parameter<float>("drive.angular_slowdown_dist", 0);
+  this->declare_parameter<float>("drive.max_ang_speed",         0);
+  this->declare_parameter<float>("drive.min_ang_speed",         0);
+
+  controller.linear_tolerance =      this->get_parameter("drive.linear_tolerance"     ).as_double();
+  controller.angular_tolerance =     this->get_parameter("drive.angular_tolerance"    ).as_double();
+  controller.linear_slowdown_dist =  this->get_parameter("drive.linear_slowdown_dist" ).as_double();
+  controller.max_linear_speed =      this->get_parameter("drive.max_linear_speed"     ).as_double();
+  controller.angular_slowdown_dist = this->get_parameter("drive.angular_slowdown_dist").as_double();
+  controller.max_ang_speed =         this->get_parameter("drive.max_ang_speed"        ).as_double();
+  controller.min_ang_speed =         this->get_parameter("drive.min_ang_speed"        ).as_double();
+
   action_server_ = rclcpp_action::create_server<ToPose>(
     this,
     "to_pose",
@@ -83,8 +100,6 @@ void ToPoseActionServer::execute(const std::shared_ptr<GoalHandleToPose> goal_ha
 {
   rclcpp::Rate rate(25);
 
-  PositionController controller;
-
   Pose2D target{
     goal_handle->get_goal()->x,
     goal_handle->get_goal()->y,
@@ -117,7 +132,7 @@ void ToPoseActionServer::execute(const std::shared_ptr<GoalHandleToPose> goal_ha
     goal_handle->publish_feedback(feedback);
 
     // RCLCPP_INFO(this->get_logger(), "vx=%.3f vy=%.3f vth=%.2f", cmd.linear.x, cmd.linear.y, cmd.angular.z);
-    RCLCPP_INFO(this->get_logger(), "Current  x=%.3f y=%.3f theta=%.2f", current.x, current.y, current.theta);
+    // RCLCPP_INFO(this->get_logger(), "Current  x=%.3f y=%.3f theta=%.2f", current.x, current.y, current.theta);
 
     rate.sleep();
   }

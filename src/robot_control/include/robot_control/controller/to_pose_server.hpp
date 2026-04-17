@@ -27,6 +27,8 @@ public:
   ~ToPoseActionServer();
 
 private:
+  
+  PositionController controller;
 
   bool abort_goal = false;
 

@@ -24,7 +24,7 @@
 
 class Controller : public rclcpp::Node {
 public:
-    Controller( const std::string kinematics );
+    Controller( );
     ~Controller(){}
 
 private:

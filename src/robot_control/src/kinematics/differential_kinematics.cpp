@@ -7,9 +7,6 @@ Twist2D DifferentialKimematics::forward(double left_vel, double right_vel){
 
     Twist2D twist;
 
-    if( invert_l ){ left_vel  = -left_vel;  }
-    if( invert_r ){ right_vel = -right_vel; }
-
     twist.vx    = (( right_vel + left_vel ) / 2);  // [cm/s]
     twist.vy    = 0;
     twist.omega = (( right_vel - left_vel ) / L);  // [rad/s]
@@ -23,9 +20,6 @@ DifferentialSpeeds DifferentialKimematics::inverse(Twist2D twist){
 
     wheels.right = ((2.0 * twist.vx) + (twist.omega * L * 2.0)) / 2.0;   // [m/s]
     wheels.left  = ((2.0 * twist.vx) - (twist.omega * L * 2.0)) / 2.0;   // [m/s]
-
-    if( invert_l ){ wheels.left  = -wheels.left;  }
-    if( invert_r ){ wheels.right = -wheels.right; }
 
     return wheels;
 }

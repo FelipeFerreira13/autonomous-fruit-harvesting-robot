@@ -1,7 +1,39 @@
 #include "robot_control/controller/controller.hpp"
 
-Controller::Controller(const std::string kinematics) : 
-    Node("controller_node"), kinematics_(kinematics) {
+Controller::Controller() : 
+    Node("controller_server") {
+
+    this->declare_parameter<bool> ("omni_drive.enabled",        false);
+    this->declare_parameter<float>("omni_drive.wheel_radius",   0);
+    this->declare_parameter<float>("omni_drive.wheelbase",      0);
+    this->declare_parameter<int>("omni_drive.left",           0);
+    this->declare_parameter<int>("omni_drive.right",          0);
+    this->declare_parameter<int>("omni_drive.back",           0);
+    this->declare_parameter<float>("omni_drive.max_motor_speed",0);
+
+    bool omni_drive_enabled = this->get_parameter("omni_drive.enabled" ).as_bool();
+    three_wheels_kim.R = this->get_parameter("omni_drive.wheel_radius" ).as_double();
+    three_wheels_kim.L = this->get_parameter("omni_drive.wheelbase" ).as_double();
+    three_wheels_kim.l_ = this->get_parameter("omni_drive.left" ).as_int();
+    three_wheels_kim.r_ = this->get_parameter("omni_drive.right" ).as_int();
+    three_wheels_kim.b_ = this->get_parameter("omni_drive.back" ).as_int();
+    three_wheels_kim.max_motor_speed_ = this->get_parameter("omni_drive.max_motor_speed" ).as_double();
+
+    this->declare_parameter<bool> ("diff_drive.enabled", false);
+    this->declare_parameter<float>("diff_drive.wheel_radius",0);
+    this->declare_parameter<float>("diff_drive.wheelbase",0);
+    this->declare_parameter<int>("diff_drive.left",0);
+    this->declare_parameter<int>("diff_drive.right",0);
+    this->declare_parameter<float>("diff_drive.max_motor_speed",0);
+
+    bool diff_drive_enabled = this->get_parameter("diff_drive.enabled" ).as_bool();
+    differential_kim.R = this->get_parameter("diff_drive.wheel_radius" ).as_double();
+    differential_kim.L = this->get_parameter("diff_drive.wheelbase" ).as_double();
+    differential_kim.l_ = this->get_parameter("diff_drive.left" ).as_int();
+    differential_kim.r_ = this->get_parameter("diff_drive.right" ).as_int();
+    differential_kim.max_motor_speed_ = this->get_parameter("diff_drive.max_motor_speed" ).as_double();
+
+
 
     cmd_vel_sub_ = this->create_subscription<geometry_msgs::msg::Twist>("cmd_vel", 10, 
         std::bind(&Controller::cmdVelCallback, this, std::placeholders::_1));
@@ -30,9 +62,9 @@ Controller::Controller(const std::string kinematics) :
     pid_wheels.resize(4);
     wheels_cmd.resize(4);
 
-    if      ( kinematics_ == "three_wheels" ){
+    if      ( omni_drive_enabled  ){ kinematics_ = "omni_drive";
         for (int i=0; i<4; i++) { pid_wheels[i].initPid(0.3, 3.0, 0.0, 0.2, -0.2); }
-    }else if( kinematics_ == "differential" ){
+    }else if( diff_drive_enabled ) { kinematics_ = "diff_drive";
         for (int i=0; i<4; i++) { pid_wheels[i].initPid(0.2, 0.4, 0.0, 0.2, -0.2); }
     }
 

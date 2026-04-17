@@ -27,14 +27,12 @@ public:
 
     double max_motor_speed_ = 0.7;
 
-private:
-
-    bool invert_l = true;
-    bool invert_r = false;
-
-    double R = 0.0625; // wheel radius
+    double R = 0.0; // wheel radius
     double L = 0.4; // distance from robot center to wheel
     double ticks_per_rotation_ = 1464;
+
+private:
+
 };
 
 

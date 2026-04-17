@@ -14,7 +14,7 @@ int main(int argc, char ** argv)
 
   // Create nodes
   auto to_pose_server = std::make_shared<ToPoseActionServer>();
-  auto controller     = std::make_shared<Controller>( "three_wheels" );
+  auto controller     = std::make_shared<Controller>();
   auto odometry       = std::make_shared<Odometry>  ();
 
   // Add nodes to executor

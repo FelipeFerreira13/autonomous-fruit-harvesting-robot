@@ -16,8 +16,7 @@ class PositionController {
         double linear_x;
         double linear_y;
 
-    private:
-        double linear_tolerance  = 0.03;   // [m]
+        double linear_tolerance  = 0.0;   // [m]
         double angular_tolerance = 2.0;    // [degrees]
 
         double linear_slowdown_dist = 0.1; // m
@@ -26,6 +25,8 @@ class PositionController {
         double angular_slowdown_dist = 45; // degrees
         double max_ang_speed = 1.5;        // rad/s
         double min_ang_speed = 0.3;        // rad/s
+
+    private:
 
         bool reach_linear_tol  = false;
 

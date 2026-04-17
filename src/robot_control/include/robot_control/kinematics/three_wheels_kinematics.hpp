@@ -23,17 +23,18 @@ public:
 
     double WheelSpeed( int encoder, double time );
 
-    int l_ = 0;
+    int l_ = 2;
     int r_ = 1;
     int b_ = 3;
 
     double max_motor_speed_ = 0.5;
 
-private:
-
-    double R = 0.051; // wheel radius
+    double R = 0.0; // wheel radius
     double L = 0.2; // distance from robot center to wheel
     double ticks_per_rotation_ = 1464;
+    
+private:
+
 };
 
 
