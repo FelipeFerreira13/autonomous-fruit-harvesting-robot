@@ -5,6 +5,7 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from ament_index_python.packages import get_package_share_directory
 import os
+import yaml
 
 
 def generate_launch_description():
@@ -54,21 +55,16 @@ def generate_launch_description():
             executable='spawn_entity.py',
             arguments=[
                 '-topic', 'robot_description',
-                '-entity', 'my_robot'
+                '-entity', 'my_robot',
+                '-x', '0.35',
+                '-y', '0.35',
+                '-z', '0.0',
+                '-Y', '1.57'
             ],
             output='screen'
         ),
 
 
-        Node(
-            package='foxglove_bridge',
-            executable='foxglove_bridge',
-            name='foxglove_bridge',
-            parameters=[{
-                'use_sim_time': use_sim_time
-            }],
-            output='screen'
-        ),
 
         # Node(
         #     package='robot_joints',
