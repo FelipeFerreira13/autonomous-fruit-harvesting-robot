@@ -6,11 +6,12 @@
     <!-- TOWER -->
     <xacro:macro name="manipulator_part" params="xyz rpy axis">
 
-      <joint name="tower_joint" type="continuous">
+      <joint name="tower_joint" type="revolute">
           <parent link="base_link"/>
           <child link="tower_link"/>
           <origin xyz="${xyz}" rpy="${rpy}"/>
           <axis xyz="${axis}"/>
+          <limit lower="-1.57" upper="1.57" effort="10.0" velocity="1.0"/>
       </joint>
 
       <xacro:property name="tower_height" value="0.4" />
@@ -50,7 +51,7 @@
           <parent link="tower_link"/>
           <child link="elev_link"/>
           <axis xyz="0 0 1"/>
-          <limit lower="${wheel_radius + chassis_height + elev_height/2}" upper="${wheel_radius + chassis_height + tower_height}" velocity="100" effort="100"/> 
+          <limit lower="${wheel_radius + chassis_height + elev_height/2 + 0.025}" upper="${wheel_radius + chassis_height + tower_height}" velocity="100" effort="100"/> 
       </joint>
 
       <link name="elev_link">
