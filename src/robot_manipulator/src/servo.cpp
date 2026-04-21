@@ -50,6 +50,8 @@ void Servo::set_servo( const std::shared_ptr<robot_manipulator::srv::SetServo::R
     std::string servo = request->servo;
     int angle = request->angle;
 
+    RCLCPP_INFO(this->get_logger(), "Set %s to %i", servo.c_str(), angle);
+
     if     ( servo == "elevator" ){ slow_increment( elevator_c_, angle, elevator_ang, 2 ); }
     else if( servo == "gripper" ) { slow_increment( gripper_c_, angle, gripper_ang, 2 );   }
     else if( servo == "elbow" )   { slow_increment( elbow_c_, angle, elbow_ang, 2 );       }

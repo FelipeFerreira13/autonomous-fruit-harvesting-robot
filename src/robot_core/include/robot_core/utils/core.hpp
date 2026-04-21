@@ -102,12 +102,12 @@ class Core : public rclcpp::Node {
         std::condition_variable start_cv_;
         bool start_button_state = true;
 
-        double sensor_offset_back = 10.0;
+        double sensor_offset_back = 0.10;
         double sensor_offset_back_right = 0.0;
         double sensor_offset_back_left = 0.0;
-        double sensor_offset_front = 10.0;
-        double sensor_offset_left = 10.0;
-        double sensor_offset_right = 10.0;
+        double sensor_offset_front = 0.10;
+        double sensor_offset_left = 0.10;
+        double sensor_offset_right = 0.10;
 
 };
 

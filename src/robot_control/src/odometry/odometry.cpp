@@ -44,6 +44,7 @@ double Odometry::getImu(){
 
     prev_imu_yaw_ = imu_yaw;
 
+
     return delta_theta;
 }
 
@@ -139,6 +140,8 @@ void Odometry::SetPosition( std::shared_ptr<utils::srv::Pose::Request> request, 
     x_ = request->x;
     y_ = request->y;
     heading_ = request->theta;
+
+    integrateExact(0,0,0);
 }
 
 void Odometry::integrateExact(double vx, double vy, double vth)
@@ -146,10 +149,12 @@ void Odometry::integrateExact(double vx, double vy, double vth)
     double x = vx * std::cos( heading_ ) - vy * std::sin( heading_ );
     double y = vx * std::sin( heading_ ) + vy * std::cos( heading_ );
 
+    double imu = this->getImu();
+
     x_ += x;
     y_ += y;
 
-    if (use_imu_) { heading_ += this->getImu(); }
+    if (use_imu_) { heading_ += imu; }
     else          { heading_ += vth; }
 
     if      ( heading_ <  0       ) { heading_ += 2 * M_PI; }

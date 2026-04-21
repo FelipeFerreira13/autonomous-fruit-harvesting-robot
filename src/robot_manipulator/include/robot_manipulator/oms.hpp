@@ -88,7 +88,7 @@ class Oms: public rclcpp::Node
 
         double height = 1000;         // OMS height [cm]
 
-        double low_height  = 22;     // [cm]
+        double low_height  = 15;     // [cm]
         double high_height = 50;     // [cm]
 
         bool limit_high_state = true;
@@ -106,7 +106,7 @@ class Oms: public rclcpp::Node
 
         double ticks_per_rotation_ = 1464;
 
-        double max_motor_speed_ = 15;   // [cm/s]
+        double max_motor_speed = 15;   // [cm/s]
         
         control_toolbox::Pid pid;
 
