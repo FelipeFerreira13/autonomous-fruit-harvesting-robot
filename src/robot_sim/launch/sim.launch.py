@@ -4,6 +4,10 @@ from launch.actions import ExecuteProcess, IncludeLaunchDescription, DeclareLaun
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from ament_index_python.packages import get_package_share_directory
+
+from launch.actions import RegisterEventHandler
+from launch.event_handlers import OnProcessExit
+
 import os
 import yaml
 
@@ -18,62 +22,81 @@ def generate_launch_description():
 
     use_sim_time = LaunchConfiguration('use_sim_time')
 
+    sim_arg = DeclareLaunchArgument(
+        'use_sim_time',
+        default_value='true',
+        description='Use simulation (Gazebo) clock'
+    )
+
+    gazebo = ExecuteProcess(
+        cmd=[
+            'gazebo',
+            '--verbose',
+            world,
+            '-s', 'libgazebo_ros_init.so',      # initializes Gazebo’s ROS interface, especially simulated time and ROS node integration
+            '-s', 'libgazebo_ros_factory.so'    # lets ROS spawn models into Gazebo
+        ],
+        output='screen'
+    )
+
+    robot_description = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(
+                description_pkg,
+                'launch',
+                'robot_description.launch.py'
+            )
+        ),
+        launch_arguments={
+            'use_sim_time': use_sim_time
+        }.items()
+    )
+
+    spawn_entity = Node(
+        package='gazebo_ros',
+        executable='spawn_entity.py',
+        arguments=[
+            '-topic', 'robot_description',
+            '-entity', 'my_robot',
+            '-x', '0.35',
+            '-y', '0.35',
+            '-z', '0.0',
+            '-Y', '1.57'
+        ],
+        output='screen'
+    )
+
+    joint_state_broadcaster = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=["joint_state_broadcaster"],
+        output="screen",
+    )
+
+    manipulator_controller = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=["manipulator_controller"],
+        output="screen",
+    )
+
     return LaunchDescription([
-
-        DeclareLaunchArgument(
-            'use_sim_time',
-            default_value='true',
-            description='Use simulation (Gazebo) clock'
+        sim_arg,
+        gazebo,
+        robot_description,
+        spawn_entity,
+        
+        RegisterEventHandler(
+            OnProcessExit(
+                target_action=spawn_entity,
+                on_exit=[joint_state_broadcaster],
+            )
         ),
 
-        ExecuteProcess(
-            cmd=[
-                'gazebo',
-                '--verbose',
-                world,
-                '-s', 'libgazebo_ros_init.so',      # initializes Gazebo’s ROS interface, especially simulated time and ROS node integration
-                '-s', 'libgazebo_ros_factory.so'    # lets ROS spawn models into Gazebo
-            ],
-            output='screen'
+        RegisterEventHandler(
+            OnProcessExit(
+                target_action=joint_state_broadcaster,
+                on_exit=[manipulator_controller],
+            )
         ),
-
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(
-                os.path.join(
-                    description_pkg,
-                    'launch',
-                    'robot_description.launch.py'
-                )
-            ),
-            launch_arguments={
-                'use_sim_time': use_sim_time
-            }.items()
-        ),
-
-        Node(
-            package='gazebo_ros',
-            executable='spawn_entity.py',
-            arguments=[
-                '-topic', 'robot_description',
-                '-entity', 'my_robot',
-                '-x', '0.35',
-                '-y', '0.35',
-                '-z', '0.0',
-                '-Y', '1.57'
-            ],
-            output='screen'
-        ),
-
-
-
-        # Node(
-        #     package='robot_joints',
-        #     executable='main',
-        #     name='robot_joints',
-        #     parameters=[{
-        #         'use_sim_time': use_sim_time
-        #     }],
-        #     output='screen'
-        # ),
-
     ])
