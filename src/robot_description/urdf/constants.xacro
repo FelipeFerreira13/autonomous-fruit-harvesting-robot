@@ -4,7 +4,5 @@
   <xacro:property name="laser_radius" value="0.03"/>
   <xacro:property name="laser_length" value="0.03"/>
 
-  <xacro:property name="wheel_radius" value="0.05"/>
-  <xacro:property name="wheel_thickness" value="0.02"/>
 
 </robot>
