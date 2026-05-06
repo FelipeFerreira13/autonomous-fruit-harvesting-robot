@@ -7,6 +7,8 @@
 
   <xacro:property name="dist_from_base_link" value="${(chassis_length / 2) * tan( ( 30 * (3.14 / 180) ) ) + (chassis_width/2)}"/>
 
+  <xacro:property name="wheel_radius" value="0.051"/>
+  <xacro:property name="wheel_thickness" value="0.02"/>
   <xacro:property name="wheel_separation" value="${(chassis_length / 2) / cos( 30 * (3.14 / 180) ) + 0.05 }"/> 
 
 </robot>

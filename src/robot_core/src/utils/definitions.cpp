@@ -93,12 +93,38 @@ void Core::oms_driver( double height ){
 
     RCLCPP_INFO(this->get_logger(), "New OMS Height set to %f", height);
 
-    OmsCommand::Goal goal;
-    goal.command = goal.DRIVE;
-    goal.value = height;
+    if( use_sim_time ){
+        auto msg = trajectory_msgs::msg::JointTrajectory();
 
-    wait_for_action<OmsCommand>( oms_driver_c_, goal );
+        msg.joint_names = {
+            "tower_joint",
+            "elev_joint",
+            "arm_joint"
+        };
 
+        trajectory_msgs::msg::JointTrajectoryPoint point;
+
+        point.positions = {
+          tower_joint_,   
+          height,  
+          arm_joint_
+        };
+
+        elev_joint_ = height;
+
+        point.time_from_start = rclcpp::Duration::from_seconds(2.0);
+
+        msg.points.push_back(point);
+    
+        joints_pub_->publish(msg);      
+
+    }else{
+        OmsCommand::Goal goal;
+        goal.command = goal.DRIVE;
+        goal.value = height * 100;
+    
+        wait_for_action<OmsCommand>( oms_driver_c_, goal );
+    }
 }
 
 void Core::oms_reset( double direction ){
@@ -112,18 +138,47 @@ void Core::oms_reset( double direction ){
     wait_for_action<OmsCommand>( oms_driver_c_, goal );
 }
 
-void Core::set_servo( std::string servo, int angle ){
+void Core::set_servo( std::string servo, double angle ){
 
-    auto request = std::make_shared<robot_manipulator::srv::SetServo::Request>();
-    request->servo = servo;
-    request->angle = angle;
+    if( use_sim_time ){
+        auto msg = trajectory_msgs::msg::JointTrajectory();
 
-    auto future = set_servo_c_->async_send_request(request);
+        msg.joint_names = {
+            "tower_joint",
+            "elev_joint",
+            "arm_joint"
+        };
 
-    // Wait for the result
-    if (rclcpp::spin_until_future_complete(this->shared_from_this(), future) == rclcpp::FutureReturnCode::SUCCESS)
-         { RCLCPP_INFO (this->get_logger(), "Servo %s set to %i", servo.c_str(), angle); }
-    else { RCLCPP_ERROR(this->get_logger(), "Failed to call service set_servo"); }
+        trajectory_msgs::msg::JointTrajectoryPoint point;
+
+        if      ( servo == "base" ){
+            double tower =  2 * ( ( angle / 360.0 ) * M_PI ) - M_PI;
+            point.positions = { tower, elev_joint_, arm_joint_ };
+            tower_joint_ = tower;
+        }else if( servo == "arm" ){
+            double arm = angle * ( 0.1 / M_PI ) + 0.1;
+            point.positions = { tower_joint_, elev_joint_, arm };
+            arm_joint_ = arm;
+        }
+
+        point.time_from_start = rclcpp::Duration::from_seconds(2.0);
+
+        msg.points.push_back(point);
+    
+        joints_pub_->publish(msg);    
+    }else{
+        auto request = std::make_shared<robot_manipulator::srv::SetServo::Request>();
+        request->servo = servo;
+        request->angle = angle;
+    
+        auto future = set_servo_c_->async_send_request(request);
+    
+        // Wait for the result
+        if (rclcpp::spin_until_future_complete(this->shared_from_this(), future) == rclcpp::FutureReturnCode::SUCCESS)
+             { RCLCPP_INFO (this->get_logger(), "Servo %s set to %f", servo.c_str(), angle); }
+        else { RCLCPP_ERROR(this->get_logger(), "Failed to call service set_servo"); }
+    }
+
 }
 
 void Core::linear_align( double dist, std::string direction ){
@@ -166,11 +221,26 @@ double Core::get_sensor( std::string sensor ){
     return wrapped_result.result->value;
 }
 
-double Core::SB() { return get_sensor( "laser_back" ) + sensor_offset_back; }
-double Core::SBL(){ return get_sensor( "laser_left" ) + sensor_offset_back_left; }
+double Core::SB() { return get_sensor( "laser_back"  ) + sensor_offset_back; }
+double Core::SBL(){ return get_sensor( "laser_left"  ) + sensor_offset_back_left; }
 double Core::SBR(){ return get_sensor( "laser_right" ) + sensor_offset_back_right; }
-double Core::SL() { return get_sensor( "ultrasonic_left" ) + sensor_offset_left; }
-double Core::SR() { return get_sensor( "ultrasonic_right" ) + sensor_offset_right; }
-double Core::SF() { return get_sensor( "sharp_right" ) + sensor_offset_front; }
+double Core::SL() { return get_sensor( "laser_left"  ) + sensor_offset_left;  }
+double Core::SR() { return get_sensor( "laser_right" ) + sensor_offset_right; }
+double Core::SF() { return get_sensor( "laser_back"  ) + sensor_offset_front; }
 
 
+void Core::JointCallback(const sensor_msgs::msg::JointState::SharedPtr msg)
+{
+    std::unordered_map<std::string, float_t> map;
+
+    for (size_t i = 0; i < msg->name.size(); ++i){
+        map[msg->name[i]] = msg->position[i];
+    }
+
+    tower_joint_ = map["tower_joint"];
+    elev_joint_  = map["elev_joint"];
+    arm_joint_   = map["arm_joint"];
+
+    // RCLCPP_INFO(this->get_logger(), "tower_joint_ %f elev_joint_ %f, arm_joint_ %f", tower_joint_, elev_joint_, arm_joint_ );
+
+}

@@ -13,6 +13,11 @@
 
 #include "nav2_msgs/action/navigate_to_pose.hpp"
 
+#include "sensor_msgs/msg/joint_state.hpp"
+
+#include "trajectory_msgs/msg/joint_trajectory.hpp"
+#include "trajectory_msgs/msg/joint_trajectory_point.hpp"
+
 #include "robot_control/controller/to_pose_server.hpp"
 #include "robot_control/action/to_pose.hpp"
 
@@ -40,8 +45,6 @@ class Core : public rclcpp::Node {
 
         void run();
 
-        // rclcpp::executors::MultiThreadedExecutor executor;
-
     private:
 
         std::string execute_ = "";
@@ -51,16 +54,22 @@ class Core : public rclcpp::Node {
         rclcpp::TimerBase::SharedPtr timer_;
 
         rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr start_sub_;
+        rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joints_sub_;
+
+        rclcpp::Publisher<trajectory_msgs::msg::JointTrajectory>::SharedPtr joints_pub_;
+
         rclcpp_action::Client<ToPose>::SharedPtr to_pose_c_;
         rclcpp_action::Client<OmsCommand>::SharedPtr oms_driver_c_;
         rclcpp_action::Client<SensorCommand>::SharedPtr sensor_c_;
         rclcpp_action::Client<NavigateToPose>::SharedPtr nav2_goal_c_;
+
         rclcpp::Client<robot_localization::srv::SensorDriver>::SharedPtr linear_align_c_;
         rclcpp::Client<robot_localization::srv::GetData>::SharedPtr get_sensor_c_;
         rclcpp::Client<utils::srv::Pose>::SharedPtr set_position_c_;
         rclcpp::Client<robot_manipulator::srv::SetServo>::SharedPtr set_servo_c_;
 
 
+        void JointCallback(const sensor_msgs::msg::JointState::SharedPtr msg);
 
 
         void StartButtonCallback(const std_msgs::msg::Bool::SharedPtr msg){ 
@@ -86,7 +95,7 @@ class Core : public rclcpp::Node {
         void set_position( double x, double y, double th );
         void start_button();
         double get_sensor( std::string sensor );
-        void set_servo( std::string servo, int angle );
+        void set_servo( std::string servo, double angle );
 
         double SB(); 
         double SBL();
@@ -97,6 +106,7 @@ class Core : public rclcpp::Node {
 
         void main_task();
 
+        bool use_sim_time = false;
 
         std::mutex start_mutex_;
         std::condition_variable start_cv_;
@@ -108,6 +118,13 @@ class Core : public rclcpp::Node {
         double sensor_offset_front = 0.10;
         double sensor_offset_left = 0.10;
         double sensor_offset_right = 0.10;
+
+        double tower_joint_ = 0.0;
+        double elev_joint_ = 0.35;
+        double arm_joint_ = 0.0;
+
+        enum ARM{ ARM_EXTEND = 0, ARM_RETRACTED = 300 };
+        enum TOWER{ TOWER_RIGHT = 90, TOWER_FRONT = 180, TOWER_LEFT = 270 };
 
 };
 

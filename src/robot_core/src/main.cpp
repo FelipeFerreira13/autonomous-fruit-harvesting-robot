@@ -16,8 +16,18 @@ Core::Core(const std::string execute) : Node("core_node"), execute_(execute) {
     sensor_offset_left = this->get_parameter("sensor.sensor_offset_left" ).as_double();
     sensor_offset_right = this->get_parameter("sensor.sensor_offset_right" ).as_double();
 
+    use_sim_time = this->get_parameter("use_sim_time" ).as_bool();
+
+    RCLCPP_INFO (this->get_logger(), "use_sim_time: %i", use_sim_time);
+
     // start_sub_ = this->create_subscription<std_msgs::msg::Bool>("robot/button/start/raw", 10, 
     //     std::bind(&Core::StartButtonCallback, this, std::placeholders::_1));
+
+    joints_sub_ = this->create_subscription<sensor_msgs::msg::JointState>("/joint_states", 10, 
+        std::bind(&Core::JointCallback, this, std::placeholders::_1));
+    
+    joints_pub_ = this->create_publisher<trajectory_msgs::msg::JointTrajectory>( "/manipulator_controller/joint_trajectory", 10 );
+    
     
     to_pose_c_    = rclcpp_action::create_client<ToPose>        (this, "/to_pose"          );
     oms_driver_c_ = rclcpp_action::create_client<OmsCommand>    (this, "/robot/oms/control");

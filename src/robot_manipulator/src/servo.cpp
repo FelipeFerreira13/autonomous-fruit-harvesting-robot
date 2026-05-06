@@ -87,5 +87,5 @@ void Servo::UpdateStates(){
 }
 
 double Servo::to_rad( double ang ){
-    return ( ( ang / 360 ) * M_PI ) - M_PI;
+    return 2 * ( ( ang / 360 ) * M_PI ) - M_PI;
 }
