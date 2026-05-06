@@ -5,8 +5,8 @@
   <xacro:include filename="constants.xacro"/>
   <xacro:include filename="chassis.xacro"/>
   <xacro:include filename="gazebo_control.xacro"/>
-  <!-- <xacro:include filename="ros2_control.xacro"/> -->
-  <!-- <xacro:include filename="$(find robot_description)/urdf/manipulator.xacro"/> -->
+  <xacro:include filename="ros2_control.xacro"/>
+  <xacro:include filename="$(find robot_description)/urdf/manipulator.xacro"/>
   <xacro:include filename="$(find robot_description)/urdf/constants.xacro"/>
   <xacro:include filename="$(find robot_description)/urdf/base_link.xacro"/>
   <xacro:include filename="$(find robot_description)/urdf/wheel.xacro"/>
@@ -14,7 +14,7 @@
 
 
   <!-- Set Manipulator -->
-  <!-- <xacro:manipulator_part xyz="0 0 0 " rpy="0 0 0" axis="0 0 1"/> -->
+  <xacro:manipulator_part xyz="0 0 0 " rpy="0 0 0" axis="0 0 1"/>
 
   <!-- Set Laser -->
   <xacro:laser_part parent_link="base_link" joint_name="front_laser_joint" xyz="0.15 0 ${chassis_height + (laser_length/2) + wheel_radius}" rpy="0 0 1.5708"/>
@@ -25,14 +25,5 @@
   <xacro:wheel_macro name="front_left_wheel"  parent="base_link" xyz=" ${wheel_separation_x/2}  ${wheel_separation_y} ${wheel_radius}" rpy="1.5708 0 0"/>
   <xacro:wheel_macro name="front_right_wheel" parent="base_link" xyz=" ${wheel_separation_x/2} -${wheel_separation_y} ${wheel_radius}" rpy="1.5708 0 0"/>
 
-
-
-
-  <!-- <gazebo>
-      <plugin name="gazebo_ros_joint_pose_trajectory"
-          filename="libgazebo_ros_joint_pose_trajectory.so">
-          <update_rate>2</update_rate>
-      </plugin>
-  </gazebo> -->
 
 </robot>
