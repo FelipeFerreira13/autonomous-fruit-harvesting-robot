@@ -211,6 +211,9 @@ bt_navigator_navigate_to_pose_rclcpp_node:
 
 controller_server:
   ros__parameters:
+
+    use_sim_time: True
+
     enable_stamped_cmd_vel: true
     controller_frequency: 20.0
     costmap_update_timeout: 0.30
@@ -332,8 +335,6 @@ controller_server:
         max_angle_to_furthest: 1.0
         mode: 0 
 
-
-
 local_costmap:
   local_costmap:
     ros__parameters:
@@ -346,12 +347,13 @@ local_costmap:
       width: 5
       height: 5
       resolution: 0.03
-      footprint: "[[ 0.22,  0.15 ],[ 0.22, -0.15 ],[-0.22, -0.15 ],[-0.22,  0.15 ]]"
+      # footprint: "[[ 0.22,  0.22 ],[ 0.22, -0.22 ],[-0.22, -0.22 ],[-0.22,  0.22 ]]"
+      robot_radius: 0.2
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.18
+        cost_scaling_factor: 5.0
+        inflation_radius: 0.25
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -385,7 +387,8 @@ global_costmap:
       global_frame: map
       robot_base_frame: base_footprint
       use_sim_time: True
-      footprint: "[[ 0.22,  0.15 ],[ 0.22, -0.15 ],[-0.22, -0.15 ],[-0.22,  0.15 ]]"
+      # footprint: "[[ 0.22,  0.22 ],[ 0.22, -0.22 ],[-0.22, -0.22 ],[-0.22,  0.22 ]]"
+      robot_radius: 0.2
       resolution: 0.05
       track_unknown_space: true
       plugins: ["static_layer", "obstacle_layer", "inflation_layer"]  
@@ -409,7 +412,7 @@ global_costmap:
         map_subscribe_transient_local: True
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
+        cost_scaling_factor: 5.0
         inflation_radius: 0.25
       always_send_full_costmap: True
 
