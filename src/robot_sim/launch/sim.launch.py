@@ -16,6 +16,12 @@ def generate_launch_description():
 
     pkg_path = get_package_share_directory('robot_sim')
     description_pkg = get_package_share_directory('robot_description')
+    core_pkg = get_package_share_directory('robot_core')
+    control_pkg = get_package_share_directory('robot_control')
+    localization_pkg = get_package_share_directory('robot_localization')
+
+
+
 
     world = os.path.join(pkg_path, 'world', 'world.world')
     # world = os.path.join(pkg_path, 'world', 'empty.world')
@@ -45,6 +51,45 @@ def generate_launch_description():
                 description_pkg,
                 'launch',
                 'robot_description.launch.py'
+            )
+        ),
+        launch_arguments={
+            'use_sim_time': use_sim_time
+        }.items()
+    )
+
+    avoidance = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(
+                core_pkg,
+                'launch',
+                'avoidance.launch.py'
+            )
+        ),
+        launch_arguments={
+            'use_sim_time': use_sim_time
+        }.items()
+    )
+
+    to_pose = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(
+                control_pkg,
+                'launch',
+                'to_pose.launch.py'
+            )
+        ),
+        launch_arguments={
+            'use_sim_time': use_sim_time
+        }.items()
+    )
+
+    localization = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(
+                localization_pkg,
+                'launch',
+                'localization.launch.py'
             )
         ),
         launch_arguments={
@@ -84,6 +129,9 @@ def generate_launch_description():
         sim_arg,
         gazebo,
         robot_description,
+        avoidance,
+        to_pose,
+        localization,
         spawn_entity,
         
         RegisterEventHandler(
