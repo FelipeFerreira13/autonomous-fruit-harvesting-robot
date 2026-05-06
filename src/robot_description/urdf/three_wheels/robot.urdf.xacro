@@ -24,11 +24,5 @@
   <xacro:wheel_macro name="right_wheel" parent="base_link" xyz=" ${cos(-60*(3.14/180)) * wheel_separation} ${sin(-60*(3.14/180)) * wheel_separation} ${wheel_radius}" rpy="1.5708 0 ${0.524 + 3.14}"/>
   <xacro:wheel_macro name="back_wheel"  parent="base_link" xyz=" ${cos(180*(3.14/180)) * wheel_separation} ${sin(180*(3.14/180)) * wheel_separation} ${wheel_radius}" rpy="1.5708 0 1.5708"/>
 
-  <!-- <gazebo>
-      <plugin name="gazebo_ros_joint_pose_trajectory"
-          filename="libgazebo_ros_joint_pose_trajectory.so">
-          <update_rate>2</update_rate>
-      </plugin>
-  </gazebo> -->
 
 </robot>
