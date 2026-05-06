@@ -1,7 +1,9 @@
 #include "rclcpp/rclcpp.hpp"
 
-// Include your nodes
+// Include nodes
 #include "robot_control/controller/to_pose_server.hpp"
+#include "robot_control/odometry/odometry.hpp"
+
 
 int main(int argc, char ** argv)
 {
@@ -12,8 +14,11 @@ int main(int argc, char ** argv)
 
   // Create nodes
   auto to_pose_server = std::make_shared<ToPoseActionServer>();
+  auto odometry       = std::make_shared<Odometry>  ();
+
   // Add nodes to executor
   executor.add_node(to_pose_server);
+  executor.add_node(odometry);
 
   // Spin all nodes
   executor.spin();

@@ -199,6 +199,7 @@ add_executable(to_pose src/to_pose.cpp)
 ament_target_dependencies(to_pose rclcpp)
 
 target_link_libraries(to_pose
+  odometry
   to_pose_server
 )
 
@@ -233,6 +234,11 @@ install(
 install(
   TARGETS main to_pose
   RUNTIME DESTINATION lib/${PROJECT_NAME}
+)
+
+install(
+  DIRECTORY launch
+  DESTINATION share/${PROJECT_NAME}
 )
 
 # --------------------------------------------------
