@@ -131,11 +131,15 @@ void Core::oms_reset( double direction ){
 
     RCLCPP_INFO(this->get_logger(), "OMS Reset %f", direction);
 
-    OmsCommand::Goal goal;
-    goal.command = goal.RESET;
-    goal.value = direction;
-
-    wait_for_action<OmsCommand>( oms_driver_c_, goal );
+    if( use_sim_time ){
+        
+    }else{
+        OmsCommand::Goal goal;
+        goal.command = goal.RESET;
+        goal.value = direction;
+    
+        wait_for_action<OmsCommand>( oms_driver_c_, goal );
+    }
 }
 
 void Core::set_servo( std::string servo, double angle ){
@@ -152,7 +156,7 @@ void Core::set_servo( std::string servo, double angle ){
         trajectory_msgs::msg::JointTrajectoryPoint point;
 
         if      ( servo == "base" ){
-            double tower =  2 * ( ( angle / 360.0 ) * M_PI ) - M_PI;
+            double tower = (( Utils::close_angle(angle) / 180.0 ) * M_PI );
             point.positions = { tower, elev_joint_, arm_joint_ };
             tower_joint_ = tower;
         }else if( servo == "arm" ){

@@ -34,12 +34,12 @@ void Servo::slow_increment( rclcpp::Client<utils::srv::Int32>::SharedPtr & servo
         }else{
             ang = current_ang - (i * increment);
         }
-        srv->data = ang + (-150);
+        srv->data = ang;
         servo->async_send_request( srv );
         rate.sleep();
         RCLCPP_INFO(this->get_logger(), "Angle: %i", ang);
     }
-    srv->data = desired_ang + (-150);
+    srv->data = desired_ang;
     servo->async_send_request( srv );
     current_ang = desired_ang;
 }
@@ -56,7 +56,7 @@ void Servo::set_servo( const std::shared_ptr<robot_manipulator::srv::SetServo::R
     else if( servo == "gripper" ) { slow_increment( gripper_c_, angle, gripper_ang, 2 );   }
     else if( servo == "elbow" )   { slow_increment( elbow_c_, angle, elbow_ang, 2 );       }
     else if( servo == "wrist" )   { slow_increment( wrist_c_, angle, wrist_ang, 2 );       }
-    else if( servo == "base" )    { slow_increment( base_c_, angle, base_ang, 5 );         }
+    else if( servo == "base" )    { slow_increment( base_c_, Utils::close_angle( angle ), base_ang, 5 );         }
     else if( servo == "arm" )     { slow_increment( arm_c_, angle, arm_ang, 8 );           }
 
     response->status = true;
@@ -87,5 +87,5 @@ void Servo::UpdateStates(){
 }
 
 double Servo::to_rad( double ang ){
-    return 2 * ( ( ang / 360 ) * M_PI ) - M_PI;
+    return ( ( ang / 180.0 ) * M_PI ) - M_PI;
 }
