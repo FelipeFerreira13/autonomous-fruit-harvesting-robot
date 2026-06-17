@@ -6,15 +6,22 @@
   <xacro:include filename="$(find robot_description)/urdf/diff_terrain/chassis.xacro"/>
   <xacro:include filename="$(find robot_description)/urdf/four_wheels/gazebo_control.xacro"/>
   <xacro:include filename="$(find robot_description)/urdf/four_wheels/ros2_control.xacro"/>
-  <xacro:include filename="$(find robot_description)/urdf/manipulator.xacro"/>
   <xacro:include filename="$(find robot_description)/urdf/constants.xacro"/>
-  <xacro:include filename="$(find robot_description)/urdf/base_link.xacro"/>
   <xacro:include filename="$(find robot_description)/urdf/diff_terrain/wheel.xacro"/>
   <xacro:include filename="$(find robot_description)/urdf/laser.xacro"/>
 
+  <xacro:include filename="$(find robot_description)/urdf/base_link.xacro"/>
 
-  <!-- Set Manipulator -->
-  <!-- <xacro:manipulator_part xyz="0 0 0 " rpy="0 0 0" axis="0 0 1"/> -->
+  <!-- <xacro:include filename="$(find robot_description)/meshes/mycobot_320_pi_2022/new_mycobot_pro_320_pi_2022_moveit_gripper.urdf"/> -->
+  <xacro:include filename="$(find robot_description)/meshes/mycobot_280_pi/mycobot_280pi_with_camera_flange_pump.urdf"/>
+
+
+  <joint name="base_arm_joint" type="fixed">
+    <parent link="chassis"/>
+    <child link="base"/>
+    <origin xyz="0 0 ${chassis_height}" rpy="0 0 0"/>
+  </joint>
+
 
   <!-- Set Laser -->
   <xacro:laser_part parent_link="base_link" joint_name="front_laser_joint" xyz="0.2 0 0.10" rpy="0 0 1.5708"/>
