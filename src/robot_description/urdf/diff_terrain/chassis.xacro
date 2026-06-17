@@ -18,7 +18,7 @@
       <origin xyz="0 0 -0.025" rpy="0 0 0"/>
 
       <geometry>
-        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+        <box size="${chassis_length} ${chassis_width} 0.05}"/>
       </geometry>
     </collision>
     <inertial>
@@ -32,7 +32,7 @@
   <joint name="chassis_joint" type="fixed">
     <parent link="base_link"/>
     <child link="chassis"/>
-    <origin xyz="0 0 0.09" rpy="0 0 0"/>
+    <origin xyz="0 0 ${chassis_lvl_1}" rpy="0 0 0"/>
   </joint>
 
 </robot>
