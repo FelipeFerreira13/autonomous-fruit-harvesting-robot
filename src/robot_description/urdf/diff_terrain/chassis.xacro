@@ -18,7 +18,7 @@
       <origin xyz="0 0 -0.025" rpy="0 0 0"/>
 
       <geometry>
-        <box size="${chassis_length} ${chassis_width} 0.05}"/>
+        <box size="${chassis_length} ${chassis_width} 0.05"/>
       </geometry>
     </collision>
     <inertial>
