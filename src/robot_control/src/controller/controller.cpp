@@ -77,11 +77,11 @@ void Controller::cmdVelCallback(const geometry_msgs::msg::Twist::SharedPtr msg) 
     double dt = current_time - previous_time_cmd;
     previous_time_cmd = current_time;
 
-    // RCLCPP_INFO(this->get_logger(), "dvx=%.3f dvy=%.3f dvth=%.2f cvx=%.3f cvy=%.3f cvth=%.2f dt=%.2f", 
-    //     msg->linear.x, msg->linear.y, msg->angular.z, 
-    //     robot_twist.linear.x, robot_twist.linear.y, robot_twist.angular.z,
-    //     dt
-    // );
+    RCLCPP_INFO(this->get_logger(), "dvx=%.3f dvy=%.3f dvth=%.2f cvx=%.3f cvy=%.3f cvth=%.2f dt=%.2f", 
+        msg->linear.x, msg->linear.y, msg->angular.z, 
+        robot_twist.linear.x, robot_twist.linear.y, robot_twist.angular.z,
+        dt
+    );
 
     if (dt < 0.0001 || dt > 0.5) return;
 
@@ -94,7 +94,7 @@ void Controller::cmdVelCallback(const geometry_msgs::msg::Twist::SharedPtr msg) 
         stop_motors = true;
     }
 
-    if( kinematics_ == "three_wheels" ){
+    if( kinematics_ == "omni_drive" ){
         ThreeWheelsSpeeds wheel_vels = three_wheels_kim.inverse(twist);
 
         int l_ = three_wheels_kim.l_;
@@ -129,7 +129,7 @@ void Controller::cmdVelCallback(const geometry_msgs::msg::Twist::SharedPtr msg) 
         wheels->speed = wheels_cmd[b_] /= three_wheels_kim.max_motor_speed_;
         speed_client_->async_send_request( wheels );
 
-    }else if( kinematics_ == "differential" ){
+    }else if( kinematics_ == "diff_drive" ){
         DifferentialSpeeds wheel_vels = differential_kim.inverse(twist);
 
         int l_ = differential_kim.l_;
@@ -170,13 +170,13 @@ void Controller::publish_odometry() {
     
     Twist2D twist;
 
-    if( kinematics_ == "three_wheels" ){
+    if( kinematics_ == "omni_drive" ){
         three_wheels_vel.left  = three_wheels_kim.WheelSpeed(enc[three_wheels_kim.l_] - previous_encoder[three_wheels_kim.l_], dt);
         three_wheels_vel.right = three_wheels_kim.WheelSpeed(enc[three_wheels_kim.r_] - previous_encoder[three_wheels_kim.r_], dt);
         three_wheels_vel.back  = three_wheels_kim.WheelSpeed(enc[three_wheels_kim.b_] - previous_encoder[three_wheels_kim.b_], dt);
 
         twist = three_wheels_kim.forward( three_wheels_vel.left, three_wheels_vel.right, three_wheels_vel.back );
-    }else if( kinematics_ == "differential" ){
+    }else if( kinematics_ == "diff_drive" ){
         differential_vel.left  = differential_kim.WheelSpeed(enc[differential_kim.l_] - previous_encoder[differential_kim.l_], dt);
         differential_vel.right = differential_kim.WheelSpeed(enc[differential_kim.r_] - previous_encoder[differential_kim.r_], dt);
 

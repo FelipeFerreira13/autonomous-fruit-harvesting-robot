@@ -6,6 +6,8 @@
 #include <string.h>
 #include <math.h>
 
+#include "utils/UtilsGeneral.h"
+
 #include "utils/srv/int32.hpp"
 
 #include "robot_manipulator/msg/get_servo.hpp"

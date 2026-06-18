@@ -24,7 +24,7 @@ if(BUILD_TESTING)
 endif()
 
 install(
-  DIRECTORY launch urdf config
+  DIRECTORY launch urdf config meshes
   DESTINATION share/${PROJECT_NAME}
 )
 
