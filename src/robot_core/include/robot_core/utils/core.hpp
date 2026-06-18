@@ -9,6 +9,8 @@
 #include "rclcpp/rclcpp.hpp"
 #include <rclcpp_action/rclcpp_action.hpp>
 
+#include "utils/UtilsGeneral.h"
+
 #include <std_msgs/msg/bool.hpp>
 
 #include "nav2_msgs/action/navigate_to_pose.hpp"
@@ -124,7 +126,7 @@ class Core : public rclcpp::Node {
         double arm_joint_ = 0.0;
 
         enum ARM{ ARM_EXTEND = 0, ARM_RETRACTED = 300 };
-        enum TOWER{ TOWER_RIGHT = 90, TOWER_FRONT = 180, TOWER_LEFT = 270 };
+        enum TOWER{ TOWER_RIGHT = 270, TOWER_FRONT = 0, TOWER_LEFT = 90 };
 
 };
 

@@ -8,19 +8,19 @@
   <xacro:include filename="$(find robot_description)/urdf/four_wheels/ros2_control.xacro"/>
   <xacro:include filename="$(find robot_description)/urdf/constants.xacro"/>
   <xacro:include filename="$(find robot_description)/urdf/diff_terrain/wheel.xacro"/>
-  <xacro:include filename="$(find robot_description)/urdf/laser.xacro"/>
+  <xacro:include filename="$(find robot_description)/urdf/tmini_laser.xacro"/>
 
   <xacro:include filename="$(find robot_description)/urdf/base_link.xacro"/>
 
   <!-- <xacro:include filename="$(find robot_description)/meshes/mycobot_320_pi_2022/new_mycobot_pro_320_pi_2022_moveit_gripper.urdf"/> -->
-  <xacro:include filename="$(find robot_description)/meshes/mycobot_280_m5/mycobot_280_m5_adaptive_gripper.urdf"/>
+  <!-- <xacro:include filename="$(find robot_description)/meshes/mycobot_280_m5/mycobot_280_m5_adaptive_gripper.urdf"/> -->
 
 
-  <joint name="base_arm_joint" type="fixed">
+  <!-- <joint name="base_arm_joint" type="fixed">
     <parent link="chassis"/>
     <child link="g_base"/>
     <origin xyz="0 0 ${chassis_height}" rpy="0 0 0"/>
-  </joint>
+  </joint> -->
 
 
   <!-- Set Laser -->
