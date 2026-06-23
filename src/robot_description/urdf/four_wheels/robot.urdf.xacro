@@ -12,7 +12,7 @@
   <xacro:include filename="$(find robot_description)/urdf/wheel.xacro"/>
   <xacro:include filename="$(find robot_description)/urdf/laser.xacro"/>
 
-
+  
   <!-- Set Manipulator -->
   <xacro:manipulator_part xyz="0 0 0 " rpy="0 0 0" axis="0 0 1"/>
 
