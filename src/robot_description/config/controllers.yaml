@@ -17,6 +17,9 @@ controller_manager:
     arm_group_controller:
       type: joint_trajectory_controller/JointTrajectoryController
 
+    grip_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
 manipulator_controller:
   ros__parameters:
     joints:
@@ -146,3 +149,20 @@ arm_group_controller:
 
     allow_partial_joints_goal: false
     open_loop_control: false
+
+grip_controller:
+  ros__parameters:
+    joints:
+      - gripper_controller
+      - gripper_base_to_gripper_left2
+      - gripper_left3_to_gripper_left1
+      - gripper_base_to_gripper_right3
+      - gripper_base_to_gripper_right2
+      - gripper_right3_to_gripper_right1
+
+    command_interfaces:
+      - position
+
+    state_interfaces:
+      - position
+      - velocity
