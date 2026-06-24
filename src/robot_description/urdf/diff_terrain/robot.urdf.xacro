@@ -4,8 +4,8 @@
   <!-- Include constants and parts -->
   <xacro:include filename="$(find robot_description)/urdf/diff_terrain/constants.xacro"/>
   <xacro:include filename="$(find robot_description)/urdf/diff_terrain/chassis.xacro"/>
-  <xacro:include filename="$(find robot_description)/urdf/four_wheels/gazebo_control.xacro"/>
-  <xacro:include filename="$(find robot_description)/urdf/four_wheels/ros2_control.xacro"/>
+  <xacro:include filename="$(find robot_description)/urdf/diff_terrain/gazebo_control.xacro"/>
+  <!-- <xacro:include filename="$(find robot_description)/urdf/four_wheels/ros2_control.xacro"/> -->
   <xacro:include filename="$(find robot_description)/urdf/constants.xacro"/>
   <xacro:include filename="$(find robot_description)/urdf/diff_terrain/wheel.xacro"/>
   <xacro:include filename="$(find robot_description)/urdf/tmini_laser.xacro"/>
