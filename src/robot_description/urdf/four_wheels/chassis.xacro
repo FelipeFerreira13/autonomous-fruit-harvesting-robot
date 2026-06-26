@@ -16,7 +16,7 @@
     </visual>
     <collision>
       <geometry>
-        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+        <box size="${chassis_length + 0.01} ${chassis_width + 0.01} ${chassis_height + 0.01}"/>
       </geometry>
     </collision>
     <inertial>
