@@ -8,6 +8,8 @@ import yaml
 def generate_launch_description():
 
     pkg_path = get_package_share_directory('robot_description')
+    moveit_path = get_package_share_directory('arm_moveit_control')
+
 
     config_file = os.path.join(get_package_share_directory('robot_core'), 'config', 'params.yaml')
 
@@ -17,7 +19,12 @@ def generate_launch_description():
     three_wheel_enable = config['controller_server']['ros__parameters']['omni_drive']['enabled']
 
     if(three_wheel_enable): xacro = os.path.join(pkg_path, 'urdf', 'three_wheels', 'robot.urdf.xacro')
-    else:                   xacro = os.path.join(pkg_path, 'urdf', 'four_wheels', 'robot.urdf.xacro')
+    else:                   
+        # xacro = os.path.join(pkg_path, 'urdf', 'four_wheels', 'robot.urdf.xacro')
+        xacro = os.path.join(pkg_path, 'urdf', 'diff_terrain', 'robot.urdf.xacro')
+
+
+    # xacro = os.path.join(moveit_path, 'config','firefighter.urdf.xacro')
 
 
     return LaunchDescription([
