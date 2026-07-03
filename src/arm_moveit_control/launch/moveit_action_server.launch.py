@@ -22,7 +22,7 @@ def generate_launch_description():
         parameters=[
             moveit_config.to_dict(),
             {
-                "use_sim_time": False
+                "use_sim_time": True
             }
         ]
     )
