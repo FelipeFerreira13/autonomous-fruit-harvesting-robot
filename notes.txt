@@ -1,0 +1,31 @@
+Moveit 
+
+Planning and Executing Stuck
+
+Problem: 
+    Planning request received for MoveGroup action. Forwarding to planning pipeline.
+    Using planning pipeline 'ompl'
+
+Solutions:
+    1. Fix OMPL missing library
+        sudo apt install --reinstall ros-humble-moveit-planners-ompl libompl-dev
+    2. Force MoveIt to use OMPL
+        Add ompl in demo.launch.py
+    3. Add OMPL plugin explicitly
+        planning_plugin: ompl_interface/OMPLPlanner
+    4. Fix planning adapter names
+        Wrong adapter names were used: default_planning_request_adapters
+    5. Simplify OMPL config for debugging
+    6. Fix zero joint velocity limits in URDF
+        velocity="0" -> velocity="1.0"
+    7. Add valid joint limits YAML
+
+
+22-06
+Didn't receive robot state (joint angles) with recent timestamp within 1.000000 seconds. Requested time 1782129683.061126, but latest received state has time 98.467000.
+    - Set move_group use_sim_time manually to true
+        - ros2 param set /move_group use_sim_time true
+
+24-06
+Robot was not rotating as supposed in the Gazebo simulation
+    - Fix Friction
