@@ -10,7 +10,6 @@
     <xacro:include filename="$(find robot_description)/urdf/diff_terrain/constants.xacro"/>
     <xacro:include filename="$(find robot_description)/urdf/diff_terrain/chassis.xacro"/>
     <xacro:include filename="$(find robot_description)/urdf/diff_terrain/gazebo_control.xacro"/>
-    <xacro:include filename="$(find robot_description)/urdf/adaptive_gripper/gazebo_control.xacro"/>
     <xacro:include filename="$(find robot_description)/urdf/constants.xacro"/>
     <xacro:include filename="$(find robot_description)/urdf/diff_terrain/wheel.xacro"/>
     <xacro:include filename="$(find robot_description)/urdf/tmini_laser.xacro"/>
