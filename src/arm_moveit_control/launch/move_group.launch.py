@@ -2,6 +2,13 @@ from moveit_configs_utils import MoveItConfigsBuilder
 from moveit_configs_utils.launches import generate_move_group_launch
 
 
+# set use_sim_time
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import SetParameter
+from launch_ros.parameter_descriptions import ParameterValue
+
+
 def generate_launch_description():
     moveit_config = (
         MoveItConfigsBuilder("firefighter", package_name="arm_moveit_control")
@@ -17,4 +24,14 @@ def generate_launch_description():
         .to_moveit_configs()
     )
 
-    return generate_move_group_launch(moveit_config)
+    ld = generate_move_group_launch(moveit_config) 
+    ld.entities.insert(0, DeclareLaunchArgument(
+        "use_sim_time", default_value="true"
+    ))
+    ld.entities.insert(1, SetParameter(
+        name="use_sim_time",
+        value=ParameterValue(
+            LaunchConfiguration("use_sim_time"), value_type=bool
+        ),
+    ))
+    return ld
