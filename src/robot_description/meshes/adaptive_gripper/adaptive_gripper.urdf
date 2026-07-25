@@ -42,7 +42,7 @@
        <!-- <mesh filename="file://$(find robot_description)/meshes/adaptive_gripper/gripper_left1.dae"/> -->
        <box size="0.01 0.01 0.01"/>
       </geometry>
-        <origin xyz = "0.039 -0.0133 -0.012 " rpy = " 0 0 0"/>
+        <origin xyz = "0.0 -0.0 -0.0 " rpy = " 0 0 0"/>
     </collision>
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -69,7 +69,7 @@
        <!-- <mesh filename="file://$(find robot_description)/meshes/adaptive_gripper/gripper_left2.dae"/> -->
        <box size="0.01 0.01 0.01"/>
       </geometry>
-        <origin xyz = "0.005 -0.0195 -0.012 " rpy = " 0 0 0"/>
+        <origin xyz = "0.02 -0.0 -0.0 " rpy = " 0 0 0"/>
     </collision>
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -96,7 +96,7 @@
        <!-- <mesh filename="file://$(find robot_description)/meshes/adaptive_gripper/gripper_left3.dae"/> -->
        <box size="0.01 0.01 0.01"/>
       </geometry>
-    <origin xyz = "0.012 0.0025 -0.012 " rpy = " 0 0 0"/>
+    <origin xyz = "0.0 0.0 -0.0 " rpy = " 0 0 0"/>
     </collision>
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -123,7 +123,7 @@
        <!-- <mesh filename="file://$(find robot_description)/meshes/adaptive_gripper/gripper_right1.dae"/> -->
        <box size="0.01 0.01 0.01"/>
       </geometry>
-        <origin xyz = "-0.039 -0.0133 -0.012 " rpy = " 0 0 0"/>
+        <origin xyz = "-0.0 -0.0 -0.0 " rpy = " 0 0 0"/>
     </collision>
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -150,7 +150,7 @@
        <!-- <mesh filename="file://$(find robot_description)/meshes/adaptive_gripper/gripper_right2.dae"/> -->
        <box size="0.01 0.01 0.01"/>
       </geometry>
-        <origin xyz = "-0.005 -0.0195 -0.012 " rpy = " 0 0 0"/>
+        <origin xyz = "-0.02 -0.0 -0.0 " rpy = " 0 0 0"/>
     </collision>
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -177,7 +177,7 @@
        <!-- <mesh filename="file://$(find robot_description)/meshes/adaptive_gripper/gripper_right3.dae"/> -->
        <box size="0.01 0.01 0.01"/>
       </geometry>
-    <origin xyz = "-0.012 0.0025 -0.012" rpy = " 0 0 0"/>
+    <origin xyz = "-0.0 0.0 -0.0" rpy = " 0 0 0"/>
     </collision>
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0"/>
