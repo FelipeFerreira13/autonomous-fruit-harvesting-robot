@@ -2,10 +2,13 @@
 #include <string>
 #include <thread>
 
+#include "tf2/LinearMath/Matrix3x3.h"
+
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_action/rclcpp_action.hpp"
 
 #include "geometry_msgs/msg/pose.hpp"
+#include "geometry_msgs/msg/pose_stamped.hpp"
 #include "tf2/LinearMath/Quaternion.h"
 
 #include "moveit/move_group_interface/move_group_interface.h"
@@ -111,7 +114,36 @@ private:
     feedback->status = "Setting target pose";
     goal_handle->publish_feedback(feedback);
 
-    move_group.setPoseTarget(target_pose);
+    // Action coordinates use the same frame as the current pose log below.
+    move_group.setPoseReferenceFrame("base_footprint");
+    move_group.setEndEffectorLink("joint6_flange");
+    geometry_msgs::msg::PoseStamped target;
+    target.header.frame_id = "base_footprint";
+    target.pose = target_pose;
+    if (!move_group.setPoseTarget(target, "joint6_flange")) {
+      result->success = false;
+      result->message = "Could not set flange pose target";
+      goal_handle->abort(result);
+      return;
+    }
+
+    const auto current = move_group.getCurrentPose("joint6_flange");
+    const auto & p_ = current.pose.position;
+    const auto & q_ = current.pose.orientation;
+
+    tf2::Quaternion orientation(q_.x, q_.y, q_.z, q_.w);
+    double roll, pitch, yaw;
+    tf2::Matrix3x3(orientation).getRPY(roll, pitch, yaw);
+
+    RCLCPP_INFO(
+      get_logger(),
+      "Current flange pose in %s: xyz=[%.4f, %.4f, %.4f], "
+      "yaw=%.4f pitch=%.4f roll=%.4f rad",
+      current.header.frame_id.c_str(),
+      p_.x, p_.y, p_.z, yaw, pitch, roll);
+
+
+
 
     feedback->status = "Planning trajectory";
     goal_handle->publish_feedback(feedback);
