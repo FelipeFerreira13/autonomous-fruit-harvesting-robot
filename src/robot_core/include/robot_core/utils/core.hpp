@@ -29,6 +29,7 @@
 
 #include "robot_manipulator/action/oms_command.hpp"
 #include "robot_manipulator/srv/set_servo.hpp"
+#include "arm_moveit_control/action/move_to_pose.hpp"
 
 #include "utils/srv/pose.hpp"
 
@@ -36,6 +37,7 @@
 using NavigateToPose = nav2_msgs::action::NavigateToPose;
 
 using ToPose = robot_control::action::ToPose;
+using MoveToPose = arm_moveit_control::action::MoveToPose;
 using OmsCommand = robot_manipulator::action::OmsCommand;
 using SensorCommand = robot_localization::action::SensorCommand;
 
@@ -61,6 +63,7 @@ class Core : public rclcpp::Node {
         rclcpp::Publisher<trajectory_msgs::msg::JointTrajectory>::SharedPtr joints_pub_;
 
         rclcpp_action::Client<ToPose>::SharedPtr to_pose_c_;
+        rclcpp_action::Client<MoveToPose>::SharedPtr arm_pose_c_;
         rclcpp_action::Client<OmsCommand>::SharedPtr oms_driver_c_;
         rclcpp_action::Client<SensorCommand>::SharedPtr sensor_c_;
         rclcpp_action::Client<NavigateToPose>::SharedPtr nav2_goal_c_;
@@ -90,6 +93,8 @@ class Core : public rclcpp::Node {
 
         void delay( int time ){ std::this_thread::sleep_for( std::chrono::milliseconds(time) ); }
         void position_driver( double x, double y, double th );
+        // Position in meters in the arm action server's target frame; angles in radians.
+        bool move_arm_to_pose(double x, double y, double z, double roll, double pitch, double yaw);
         void navigate_to_pose( double x, double y, double th );
         void oms_driver( double height );
         void oms_reset( double direction );

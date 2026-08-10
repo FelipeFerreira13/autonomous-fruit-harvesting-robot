@@ -33,6 +33,7 @@ Core::Core(const std::string execute) : Node("core_node"), execute_(execute) {
     oms_driver_c_ = rclcpp_action::create_client<OmsCommand>    (this, "/robot/oms/control");
     sensor_c_     = rclcpp_action::create_client<SensorCommand> (this, "/robot/sensor/control");
     nav2_goal_c_  = rclcpp_action::create_client<NavigateToPose>(this, "/navigate_to_pose");
+    arm_pose_c_   = rclcpp_action::create_client<MoveToPose>(this, "/move_to_pose");
 
     linear_align_c_ = this->create_client<robot_localization::srv::SensorDriver>("robot/sensor/sensor_driver");
     get_sensor_c_   = this->create_client<robot_localization::srv::GetData>("robot/sensor/filtered/distance");

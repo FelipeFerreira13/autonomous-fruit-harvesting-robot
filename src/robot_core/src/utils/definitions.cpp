@@ -3,7 +3,10 @@
 template<typename ActionT>
 typename rclcpp_action::ClientGoalHandle<ActionT>::WrappedResult Core::wait_for_action( typename rclcpp_action::Client<ActionT>::SharedPtr & client, typename ActionT::Goal goal ){
 
-    client->wait_for_action_server();
+    if (!client->wait_for_action_server()) {
+        RCLCPP_ERROR(this->get_logger(), "Interrupted while waiting for action server");
+        return {};
+    }
 
     auto goal_handle_future = client->async_send_goal(goal);
 
@@ -12,13 +15,13 @@ typename rclcpp_action::ClientGoalHandle<ActionT>::WrappedResult Core::wait_for_
         rclcpp::FutureReturnCode::SUCCESS)
     {
         RCLCPP_ERROR(this->shared_from_this()->get_logger(), "Failed to send goal");
-        // return;
+        return {};
     }
 
     auto goal_handle = goal_handle_future.get();
     if (!goal_handle) {
         RCLCPP_ERROR(this->shared_from_this()->get_logger(), "Goal was rejected by server");
-        // return;
+        return {};
     }
 
     // Request the result
@@ -34,12 +37,37 @@ typename rclcpp_action::ClientGoalHandle<ActionT>::WrappedResult Core::wait_for_
         );
 
         if (ret == rclcpp::FutureReturnCode::SUCCESS) {
-            break;
+            return result_future.get();
+        }
+        if (ret == rclcpp::FutureReturnCode::INTERRUPTED) {
+            return {};
         }
     }
 
-    return result_future.get();
+    return {};
 
+}
+
+bool Core::move_arm_to_pose(double x, double y, double z,
+                            double roll, double pitch, double yaw) {
+    MoveToPose::Goal goal;
+    goal.x = x;
+    goal.y = y;
+    goal.z = z;
+    goal.roll = roll;
+    goal.pitch = pitch;
+    goal.yaw = yaw;
+
+    const auto result = wait_for_action<MoveToPose>(arm_pose_c_, goal);
+    if (result.code != rclcpp_action::ResultCode::SUCCEEDED ||
+        !result.result || !result.result->success) {
+        RCLCPP_ERROR(this->get_logger(), "Arm movement failed: %s",
+                     result.result ? result.result->message.c_str() : "No action result received");
+        return false;
+    }
+
+    RCLCPP_INFO(this->get_logger(), "Arm movement completed: %s", result.result->message.c_str());
+    return true;
 }
 
 void Core::set_position( double x, double y, double th ){
@@ -143,6 +171,9 @@ void Core::oms_reset( double direction ){
 }
 
 void Core::set_servo( std::string servo, double angle ){
+
+
+    RCLCPP_INFO(this->get_logger(), "Set servo %s to %f", servo, angle);
 
     if( use_sim_time ){
         auto msg = trajectory_msgs::msg::JointTrajectory();
