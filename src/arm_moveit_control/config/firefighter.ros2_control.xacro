@@ -11,6 +11,7 @@
   <!-- Include both control files -->
   <xacro:include filename="$(find robot_description)/urdf/arm_280_m5/mock_control.xacro"/>
   <xacro:include filename="$(find robot_description)/urdf/arm_280_m5/gazebo_control.xacro"/>
+  <xacro:include filename="$(find robot_description)/urdf/adaptive_gripper/gazebo_control.xacro"/>
 
   <!-- Use mock control for MoveIt demo / fake hardware -->
   <xacro:if value="${control_mode_value == 'mock'}">
@@ -20,6 +21,7 @@
   <!-- Use Gazebo control for Gazebo simulation -->
   <xacro:if value="${control_mode_value == 'gazebo'}">
     <xacro:firefighter_gazebo_control name="GazeboSystem" initial_positions_file="$(arg initial_positions_file)"/>
+    <xacro:gripper_gazebo_control name="GripperGazeboSystem" initial_positions_file="$(arg initial_positions_file)"/>
   </xacro:if>
 
 </robot>
