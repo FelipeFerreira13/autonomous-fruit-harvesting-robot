@@ -13,6 +13,7 @@ find_package(std_msgs REQUIRED)
 find_package(nav2_msgs REQUIRED)
 find_package(utils REQUIRED)
 find_package(robot_control REQUIRED)
+find_package(arm_moveit_control REQUIRED)
 find_package(robot_manipulator REQUIRED)
 find_package(robot_localization REQUIRED)
 
@@ -35,6 +36,7 @@ ament_target_dependencies(definition
   nav2_msgs
   utils
   robot_control
+  arm_moveit_control
   robot_manipulator
   robot_localization
 )
@@ -56,6 +58,7 @@ ament_target_dependencies(procedures
   nav2_msgs
   utils
   robot_control
+  arm_moveit_control
   robot_manipulator
   robot_localization
 )
@@ -77,6 +80,7 @@ ament_target_dependencies(main_task
   nav2_msgs
   utils
   robot_control
+  arm_moveit_control
   robot_manipulator
   robot_localization
 )
@@ -93,6 +97,7 @@ add_executable(main src/main.cpp)
 
 ament_target_dependencies(main 
   rclcpp
+  arm_moveit_control
 )
 
 target_link_libraries(main
@@ -139,6 +144,7 @@ ament_export_dependencies(
   nav2_msgs
   utils
   robot_control
+  arm_moveit_control
   robot_manipulator
   robot_localization
 )

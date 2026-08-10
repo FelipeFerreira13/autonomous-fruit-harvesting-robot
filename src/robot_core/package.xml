@@ -19,6 +19,7 @@
   <depend>rclcpp</depend>
   
   <depend>robot_control</depend>
+  <depend>arm_moveit_control</depend>
   <depend>robot_manipulator</depend>
   <depend>robot_localization</depend>
   <depend>utils</depend>
