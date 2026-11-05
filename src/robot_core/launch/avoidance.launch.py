@@ -13,8 +13,8 @@ import yaml
 def generate_launch_description():
 
     use_sim_time = False
-    params_file = "/home/robot/ROS2/nav2_params/nav2_params.yaml"
-    map_file = '/home/robot/ROS2/src/robot_core/maps/empty.yaml'
+    params_file = "/home/felipe/autonomous-fruit-harvesting-robot/nav2_params/nav2_params.yaml"
+    map_file = '/home/felipe/autonomous-fruit-harvesting-robot/src/robot_core/maps/empty.yaml'
 
     base_tf = ExecuteProcess(
         cmd=[[
