@@ -173,7 +173,7 @@ void Core::oms_reset( double direction ){
 void Core::set_servo( std::string servo, double angle ){
 
 
-    RCLCPP_INFO(this->get_logger(), "Set servo %s to %f", servo, angle);
+    RCLCPP_INFO(this->get_logger(), "Set servo %c to %f", servo, angle);
 
     if( use_sim_time ){
         auto msg = trajectory_msgs::msg::JointTrajectory();

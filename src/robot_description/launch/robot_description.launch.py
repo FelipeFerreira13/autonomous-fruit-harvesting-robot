@@ -18,7 +18,8 @@ def generate_launch_description():
     
     three_wheel_enable = config['controller_server']['ros__parameters']['omni_drive']['enabled']
 
-    if(three_wheel_enable): xacro = os.path.join(pkg_path, 'urdf', 'three_wheels', 'robot.urdf.xacro')
+    if(three_wheel_enable): 
+        xacro = os.path.join(pkg_path, 'urdf', 'three_wheels', 'robot.urdf.xacro')
     else:                   
         # xacro = os.path.join(pkg_path, 'urdf', 'four_wheels', 'robot.urdf.xacro')
         xacro = os.path.join(pkg_path, 'urdf', 'diff_terrain', 'robot.urdf.xacro')
